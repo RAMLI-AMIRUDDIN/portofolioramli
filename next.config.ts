@@ -11,6 +11,8 @@ const config: NextConfig = {
     "/admin/unduh": ["./lib/pdf/fonts/**"],
     "/opengraph-image": ["./lib/pdf/fonts/**"],
     "/cv-khusus/[token]": ["./lib/pdf/fonts/**"],
+    "/admin/kartu/gambar": ["./lib/pdf/fonts/**"],
+    "/admin/kartu/pdf": ["./lib/pdf/fonts/**"],
   },
   images: {
     remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],

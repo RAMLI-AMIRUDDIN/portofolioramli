@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface GalleryItem {
@@ -79,7 +80,7 @@ export function Gallery({ items, title, album = false }: { items: GalleryItem[];
   useEffect(() => {
     if (n < 2) return;
     for (const d of [1, -1]) {
-      const img = new Image();
+      const img = new window.Image();
       img.src = items[(index + d + n) % n].url;
     }
   }, [index, items, n]);
@@ -101,8 +102,8 @@ export function Gallery({ items, title, album = false }: { items: GalleryItem[];
               }}
               aria-label={`Perbesar foto ${i + 1} dari ${n}${m.caption ? `: ${m.caption}` : ""}`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.url} alt={m.caption ?? ""} loading="lazy" width={m.width ?? undefined} height={m.height ?? undefined} />
+              {/* Thumbnail diperkecil oleh optimasi gambar Next.js; foto ukuran penuh hanya dimuat di lightbox */}
+              <Image src={m.url} alt={m.caption ?? ""} fill sizes={album ? "(max-width: 600px) 50vw, 240px" : "(max-width: 600px) 100vw, 320px"} />
             </a>
             {album ? (
               <figcaption>

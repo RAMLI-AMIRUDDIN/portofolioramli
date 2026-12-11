@@ -53,6 +53,8 @@ for (const [path, want] of [
   ["/bukti/abcdefghijklmnopqrstuvwxyz", 404],
   ["/cv-khusus/" + "0".repeat(48), 404],
   ["/unduh/tidak-ada", 404],
+  ["/admin/kartu/pdf", 403],
+  ["/admin/kartu/gambar", 403],
 ]) {
   const r = await api.get(BASE + path);
   if (r.status() !== want) fail(`${path}: status ${r.status()}, seharusnya ${want}`);

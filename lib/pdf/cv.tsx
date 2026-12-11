@@ -43,7 +43,7 @@ Font.register({ family: "Newsreader", src: f("newsreader-latin-600-normal.woff")
 Font.registerHyphenationCallback((w) => [w]);
 
 /* ===== Palet PDF per tema situs (dibuat untuk kertas putih: tema gelap diterjemahkan ke warna cetak) ===== */
-interface Palette {
+export interface Palette {
   accent: string; // judul dan nama
   accent2: string; // garis/aksen kedua
   soft: string; // latar kotak lembut
@@ -54,7 +54,7 @@ interface Palette {
   body: string;
 }
 
-const PALETTES: Record<ThemeName, Palette> = {
+export const PALETTES: Record<ThemeName, Palette> = {
   modern: { accent: "#174EA6", accent2: "#FBBC04", soft: "#FEF7E0", onAccent: "#FFFFFF", onAccentMuted: "#D2E3FC", display: "Bricolage", displayWeight: 700, body: "Public Sans" },
   elegan: { accent: "#1D2127", accent2: "#C99A06", soft: "#F6F0DC", onAccent: "#FFFFFF", onAccentMuted: "#D9D3C0", display: "Bricolage", displayWeight: 700, body: "Public Sans" },
   akademik: { accent: "#0D652D", accent2: "#1A73E8", soft: "#E6F4EA", onAccent: "#FFFFFF", onAccentMuted: "#CEEAD6", display: "Newsreader", displayWeight: 600, body: "Public Sans" },

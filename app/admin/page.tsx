@@ -31,164 +31,175 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const noPhoto = !prof?.photo_path;
   const todo = gaps.length + Number(noTestimoni) + Number(noPhoto);
 
+  const published = all.filter((e) => e.status === "published" && e.visibility === "publik").length;
+  const alerts: { key: string; node: React.ReactNode; error?: boolean }[] = [
+    !driveConfigured && {
+      key: "drive",
+      error: true,
+      node: <>Google Drive belum tersambung, jadi foto belum bisa diunggah. Isi GAS_URL dan DRIVE_TOKEN di Vercel.</>,
+    },
+    !!newInv && { key: "inv", node: <Link href="/admin/undangan">{newInv} undangan narasumber baru</Link> },
+    tsWaiting > 0 && { key: "ts", node: <Link href="/admin/testimoni">{tsWaiting} testimoni menunggu persetujuan</Link> },
+    drafts > 0 && !status && { key: "draf", node: <Link href="/admin?status=draft#daftar">{drafts} entri masih draf</Link> },
+  ].filter(Boolean) as { key: string; node: React.ReactNode; error?: boolean }[];
+
   return (
     <>
-      <h1 className="admin-title">Kelola portofolio</h1>
+      <div className="dash-head">
+        <h1 className="admin-title">Kelola portofolio</h1>
+        <Link href="/admin/entri/baru" className="btn btn-blue btn-small dash-new">
+          + Entri baru
+        </Link>
+      </div>
 
-      {!driveConfigured && (
-        <p className="notice error">
-          Penyimpanan Google Drive belum tersambung, jadi foto belum bisa diunggah. Isi GAS_URL dan DRIVE_TOKEN di Vercel.
+      {terhapus && (
+        <p className="notice" role="status">
+          Entri dihapus.
         </p>
       )}
-      {terhapus && <p className="notice">Entri dihapus.</p>}
       {diimpor && (
         <p className="notice" role="status">
-          {Number(diimpor) || 0} entri berhasil diimpor sebagai draf. Periksa satu per satu, lengkapi bila perlu, lalu tekan Terbitkan.
+          {Number(diimpor) || 0} entri berhasil diimpor sebagai draf. Periksa, lengkapi bila perlu, lalu tekan Terbitkan.
         </p>
       )}
-      {!!newInv && (
-        <p className="notice">
-          Ada {newInv} undangan narasumber baru. <Link href="/admin/undangan">Buka undangan</Link>
-        </p>
-      )}
-      {tsWaiting > 0 && (
-        <p className="notice">
-          {tsWaiting} testimoni menunggu persetujuan. <Link href="/admin/testimoni">Tinjau testimoni</Link>
-        </p>
-      )}
-      {drafts > 0 && !status && (
-        <p className="notice">
-          {drafts} entri masih draf dan belum tampil. <Link href="/admin?status=draft">Lihat draf</Link>
-        </p>
+      {alerts.length > 0 && (
+        <ul className="dash-alerts" aria-label="Perlu perhatian">
+          {alerts.map((a) => (
+            <li key={a.key} className={a.error ? "is-error" : undefined}>
+              {a.node}
+            </li>
+          ))}
+        </ul>
       )}
 
-      <section aria-labelledby="h-tambah" className="quick-add">
-        <h2 id="h-tambah" className="visually-hidden">
-          Tambah cepat
-        </h2>
-        {QUICK.map((k) => (
-          <Link key={k} href={`/admin/entri/baru?jenis=${k}`} className={`quick-btn k-${k}`}>
-            <span aria-hidden="true">+</span> {KIND_LABEL[k]}
-          </Link>
-        ))}
-        <Link href="/admin/entri/baru" className="quick-btn">
-          Jenis lain…
-        </Link>
-        <Link href="/admin/impor" className="quick-btn">
-          Impor banyak…
-        </Link>
-      </section>
+      <div className="dash">
+        <aside className="dash-side" aria-label="Ringkasan dan alat">
+          <dl className="mini-stats">
+            <div>
+              <dt>Tampil di situs</dt>
+              <dd>{published}</dd>
+            </div>
+            <div>
+              <dt>Sorotan</dt>
+              <dd>{all.filter((e) => e.featured).length}</dd>
+            </div>
+            <div>
+              <dt>Unduhan 30 hari</dt>
+              <dd>{dlRecent?.length ?? 0}</dd>
+            </div>
+            <div>
+              <dt>Unduhan total</dt>
+              <dd>{dlTotal ?? 0}</dd>
+            </div>
+          </dl>
 
-      <div className="stat-grid">
-        <div className="stat">
-          <b>{all.filter((e) => e.status === "published" && e.visibility === "publik").length}</b>
-          <span>entri tampil di situs</span>
-        </div>
-        <div className="stat">
-          <b>{all.filter((e) => e.featured).length}</b>
-          <span>di Sorotan beranda</span>
-        </div>
-        <div className="stat">
-          <b>{dlRecent?.length ?? 0}</b>
-          <span>unduhan CV 30 hari terakhir</span>
-        </div>
-        <div className="stat">
-          <b>{dlTotal ?? 0}</b>
-          <span>unduhan CV sejak awal</span>
+          <section aria-labelledby="h-tambah" className="dash-box dash-box-add">
+            <h2 id="h-tambah" className="dash-box-title">
+              Tambah cepat
+            </h2>
+            <div className="quick-add">
+              {QUICK.map((k) => (
+                <Link key={k} href={`/admin/entri/baru?jenis=${k}`} className={`quick-btn k-${k}`}>
+                  <span aria-hidden="true">+</span> {KIND_LABEL[k]}
+                </Link>
+              ))}
+              <Link href="/admin/entri/baru" className="quick-btn">
+                Jenis lain…
+              </Link>
+            </div>
+          </section>
+
+          {todo > 0 && (
+            <section className="dash-box dash-box-gaps" aria-labelledby="h-gaps">
+              <h2 id="h-gaps" className="dash-box-title">
+                Perlu dilengkapi
+              </h2>
+              <ul className="gap-chips">
+                {noPhoto && (
+                  <li>
+                    <Link href="/admin/profil" title="Foto tampil di beranda dan CV.">
+                      Foto profil belum ada
+                    </Link>
+                  </li>
+                )}
+                {gaps.map((g) => (
+                  <li key={g.key}>
+                    <Link href={`/admin?perlu=${g.key}#daftar`} title={`${g.count} entri ${g.label}. ${g.hint}`} aria-current={perlu === g.key ? "true" : undefined}>
+                      <b>{g.count}</b> {g.short}
+                    </Link>
+                  </li>
+                ))}
+                {noTestimoni && (
+                  <li>
+                    <Link href="/admin/testimoni" title="Kirim tautan testimoni ke kepala sekolah, peserta pelatihan, atau rekan.">
+                      <b>0</b> testimoni
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </section>
+          )}
+
+          <section className="dash-box dash-box-tools" aria-labelledby="h-alat">
+            <h2 id="h-alat" className="dash-box-title">
+              Alat
+            </h2>
+            <ul className="dash-tools">
+              <li>
+                <Link href="/admin/kartu">Kartu nama dan kode QR</Link>
+              </li>
+              <li>
+                <Link href="/admin/statistik">Statistik</Link>
+              </li>
+              <li>
+                <Link href="/admin/impor">Impor banyak entri</Link>
+              </li>
+              <li>
+                <a href="/admin/ekspor">Cadangan data (JSON)</a>
+              </li>
+            </ul>
+            <details className="dash-details">
+              <summary>Unduh CV privat (dengan data pribadi)</summary>
+              <form action="/admin/unduh" method="get" className="dl-form dl-form-compact">
+                <div className="field">
+                  <label htmlFor="dl-versi">Versi</label>
+                  <select id="dl-versi" name="versi" defaultValue="lengkap">
+                    {(versions ?? []).map((v) => (
+                      <option key={v.slug} value={v.slug}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="dl-gaya">Gaya PDF</label>
+                  <select id="dl-gaya" name="gaya" defaultValue="klasik">
+                    {CV_STYLES.map((g) => (
+                      <option key={g.value} value={g.value}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button className="btn btn-primary btn-small" type="submit">
+                  Unduh
+                </button>
+              </form>
+            </details>
+          </section>
+        </aside>
+
+        <div className="dash-main">
+          <AdminEntryList
+            key={`${jenis ?? ""}|${status ?? ""}|${perlu ?? ""}`}
+            entries={all}
+            toggle={quickToggle}
+            initialKind={jenis}
+            initialStatus={status}
+            initialNeed={perlu}
+          />
         </div>
       </div>
-      <p style={{ marginTop: -12, marginBottom: 24 }}>
-        <Link href="/admin/statistik">Lihat statistik lengkap</Link>
-      </p>
-
-      {todo > 0 && (
-        <section className="form-card gaps" aria-labelledby="h-gaps">
-          <h2 id="h-gaps" className="form-card-title">
-            Perlu dilengkapi
-          </h2>
-          <ul className="gap-list">
-            {noPhoto && (
-              <li>
-                <Link href="/admin/profil" className="gap-item">
-                  <b>Foto profil</b>
-                  <span>
-                    belum diunggah
-                    <small>Foto tampil di beranda dan CV.</small>
-                  </span>
-                </Link>
-              </li>
-            )}
-            {gaps.map((g) => (
-              <li key={g.key}>
-                <Link href={`/admin?perlu=${g.key}#daftar`} className="gap-item" aria-current={perlu === g.key ? "true" : undefined}>
-                  <b>{g.count}</b>
-                  <span>
-                    {g.label}
-                    <small>{g.hint}</small>
-                  </span>
-                </Link>
-              </li>
-            ))}
-            {noTestimoni && (
-              <li>
-                <Link href="/admin/testimoni" className="gap-item">
-                  <b>0</b>
-                  <span>
-                    testimoni
-                    <small>Kirim tautan testimoni ke kepala sekolah, peserta pelatihan, atau rekan.</small>
-                  </span>
-                </Link>
-              </li>
-            )}
-          </ul>
-        </section>
-      )}
-
-      <AdminEntryList
-        key={`${jenis ?? ""}|${status ?? ""}|${perlu ?? ""}`}
-        entries={all}
-        toggle={quickToggle}
-        initialKind={jenis}
-        initialStatus={status}
-        initialNeed={perlu}
-      />
-
-      <section className="form-card" style={{ marginTop: 32 }} aria-labelledby="h-unduh">
-        <h2 id="h-unduh" className="form-card-title">
-          Unduh CV lengkap dan cadangan
-        </h2>
-        <p className="muted">CV ini menyertakan entri “CV khusus” serta telepon, tanggal lahir, dan alamat. Hanya untuk Anda.</p>
-        <form action="/admin/unduh" method="get" className="dl-form">
-          <div className="field">
-            <label htmlFor="dl-versi">Versi</label>
-            <select id="dl-versi" name="versi" defaultValue="lengkap">
-              {(versions ?? []).map((v) => (
-                <option key={v.slug} value={v.slug}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="dl-gaya">Gaya PDF</label>
-            <select id="dl-gaya" name="gaya" defaultValue="klasik">
-              {CV_STYLES.map((g) => (
-                <option key={g.value} value={g.value}>
-                  {g.name}: {g.description}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button className="btn btn-primary" type="submit">
-            Unduh CV privat
-          </button>
-        </form>
-        <div className="filters" style={{ marginTop: 16 }}>
-          <a className="filter" href="/admin/ekspor">
-            Cadangan data (JSON)
-          </a>
-        </div>
-      </section>
     </>
   );
 }
