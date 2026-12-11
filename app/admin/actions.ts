@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/supabase/server";
 import { driveTrash } from "@/lib/drive";
-import { THEME_VALUES, type EntryKind } from "@/lib/types";
+import { KIND_ORDER, THEME_VALUES, type EntryKind } from "@/lib/types";
+import { IMPORT_MAX } from "@/lib/import";
 
 async function admin() {
   const a = await requireAdmin();
@@ -269,4 +270,56 @@ export async function deleteShareLink(form: FormData) {
   const supabase = await admin();
   await supabase.from("share_links").delete().eq("id", str(form, "id")!);
   revalidatePath("/admin/tautan");
+}
+
+/** Impor massal: semua baris disimpan sebagai draf agar bisa ditinjau sebelum tampil. */
+export async function importEntries(form: FormData) {
+  const supabase = await admin();
+  let rows: unknown;
+  try {
+    rows = JSON.parse(String(form.get("rows") ?? "[]"));
+  } catch {
+    fail("/admin/impor", "Data impor tidak terbaca. Coba pratinjau ulang.");
+  }
+  if (!Array.isArray(rows) || !rows.length) fail("/admin/impor", "Belum ada baris yang dicentang.");
+  if (rows.length > IMPORT_MAX) fail("/admin/impor", `Paling banyak ${IMPORT_MAX} baris sekali impor.`);
+  const s = (v: unknown, max = 2000) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+  const clean = (rows as Record<string, unknown>[]).flatMap((r) => {
+    const title = s(r.title, 400);
+    const kind = s(r.kind) as EntryKind | null;
+    if (!title || !kind || !KIND_ORDER.includes(kind)) return [];
+    let start = parseDate(s(r.start));
+    let end = parseDate(s(r.end));
+    if (!start) start = { date: null, precision: null };
+    if (!end) end = { date: null, precision: null };
+    const isCurrent = r.is_current === true;
+    if (isCurrent || (start.date && end.date && (start.precision !== end.precision || end.date < start.date))) end = { date: null, precision: null };
+    return [
+      {
+        kind,
+        title,
+        institution: s(r.institution, 300),
+        location: s(r.location, 200),
+        category: s(r.category, 100),
+        level: s(r.level, 100),
+        start_date: start.date,
+        end_date: end.date,
+        date_precision: start.precision ?? end.precision ?? "year",
+        is_current: isCurrent,
+        description: s(r.description, 5000),
+        publisher: s(r.publisher, 300),
+        isbn: s(r.isbn, 40),
+        pub_status: kind === "publikasi" ? "terbit" : null,
+        url: safeUrl(s(r.url)),
+        tags: Array.isArray(r.tags) ? (r.tags as unknown[]).map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 20) : [],
+        visibility: "publik",
+        status: "draft",
+      },
+    ];
+  });
+  if (!clean.length) fail("/admin/impor", "Tidak ada baris yang lengkap (setiap baris butuh jenis dan judul).");
+  const { error } = await supabase.from("entries").insert(clean);
+  if (error) fail("/admin/impor", friendly(error.message));
+  refresh();
+  redirect(`/admin?status=draft&diimpor=${clean.length}`);
 }

@@ -8,8 +8,8 @@ import { countGaps } from "@/lib/gaps";
 
 const QUICK: EntryKind[] = ["kegiatan", "pembicara", "penghargaan", "publikasi", "pengalaman", "praktik_baik"];
 
-export default async function AdminHome({ searchParams }: { searchParams: Promise<{ jenis?: string; terhapus?: string; status?: string; perlu?: string }> }) {
-  const { jenis, terhapus, status, perlu } = await searchParams;
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ jenis?: string; terhapus?: string; status?: string; perlu?: string; diimpor?: string }> }) {
+  const { jenis, terhapus, status, perlu, diimpor } = await searchParams;
   const { supabase } = (await requireAdmin())!;
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const [{ data: entries }, { count: newInv }, { data: versions }, { count: dlTotal }, { data: dlRecent }, { data: prof }] = await Promise.all([
@@ -40,6 +40,11 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </p>
       )}
       {terhapus && <p className="notice">Entri dihapus.</p>}
+      {diimpor && (
+        <p className="notice" role="status">
+          {Number(diimpor) || 0} entri berhasil diimpor sebagai draf. Periksa satu per satu, lengkapi bila perlu, lalu tekan Terbitkan.
+        </p>
+      )}
       {!!newInv && (
         <p className="notice">
           Ada {newInv} undangan narasumber baru. <Link href="/admin/undangan">Buka undangan</Link>
@@ -62,6 +67,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         ))}
         <Link href="/admin/entri/baru" className="quick-btn">
           Jenis lain…
+        </Link>
+        <Link href="/admin/impor" className="quick-btn">
+          Impor banyak…
         </Link>
       </section>
 

@@ -925,3 +925,22 @@ html:has(dialog.lightbox[open]) { overflow: hidden; }
 .gap-item span { display: grid; gap: 2px; font-weight: 600; }
 .gap-item small { font-weight: 400; color: var(--muted); font-size: 0.86rem; }
 .need-chip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+
+/* ===== Impor massal (panel) ===== */
+.import-tool textarea { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 0.9rem; min-height: 220px; }
+.import-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-top: 14px; }
+.import-row .field { flex: 1 1 220px; }
+.import-actions { display: flex; gap: 18px; margin: 8px 0; }
+.import-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-s); }
+.import-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.import-table th { text-align: left; font-weight: 600; padding: 8px; background: var(--bg); border-bottom: 1px solid var(--line); position: sticky; top: 0; }
+.import-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.import-table input:not([type="checkbox"]), .import-table select { width: 100%; font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); }
+.import-table :is(td, th):nth-child(2) { min-width: 150px; }
+.import-table :is(td, th):nth-child(3) { min-width: 260px; }
+.import-table :is(td, th):nth-child(4) { min-width: 200px; }
+.import-table :is(td, th):nth-child(5), .import-table :is(td, th):nth-child(6) { min-width: 116px; }
+.import-table input.d { width: 7rem; }
+.import-table input[type="checkbox"] { width: 20px; height: 20px; margin-top: 8px; }
+.import-table tr.is-off td:not(:first-child) { opacity: 0.5; }
+.import-table .notes { display: flex; flex-wrap: wrap; gap: 4px; min-width: 150px; }
