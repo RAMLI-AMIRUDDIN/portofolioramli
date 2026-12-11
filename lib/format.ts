@@ -17,6 +17,7 @@ export function formatRange(e: Pick<Entry, "start_date" | "end_date" | "date_pre
   if (is_current && !en) return `${a}–sekarang`;
   if (!en || en === s) return a;
   const b = part(en, p);
+  if (a === b) return a;
   const [ys, ms] = s.split("-");
   const [ye, me] = en.split("-");
   if (p === "month" && ys === ye) return `${BULAN[+ms - 1]}–${b}`;

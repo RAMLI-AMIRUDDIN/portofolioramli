@@ -79,11 +79,11 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </details>
 
       <div className="filters" role="group" aria-label="Saring jenis">
-        <Link className="filter" href="/admin" aria-pressed={!jenis}>
+        <Link className="filter" href="/admin" aria-current={!jenis && !status ? "page" : undefined}>
           Semua
         </Link>
         {KIND_ORDER.map((k) => (
-          <Link key={k} className="filter" href={`/admin?jenis=${k}`} aria-pressed={jenis === k}>
+          <Link key={k} className="filter" href={`/admin?jenis=${k}`} aria-current={jenis === k ? "page" : undefined}>
             {KIND_LABEL[k]} ({all.filter((e) => e.kind === k).length})
           </Link>
         ))}

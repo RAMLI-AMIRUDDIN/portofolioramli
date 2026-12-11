@@ -11,7 +11,8 @@ import { getProfile } from "@/lib/data";
 import { siteUrl } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const p = await getProfile();
+  const p = await getProfile().catch(() => null);
+  if (!p) return { metadataBase: new URL(siteUrl()), title: "Portofolio" };
   const title = `${p.full_name}`;
   return {
     metadataBase: new URL(siteUrl()),

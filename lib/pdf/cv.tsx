@@ -48,10 +48,11 @@ export interface CvInput {
   privateInfo?: ProfilePrivate | null;
 }
 
-function CvDoc({ profile: p, entries, version, privateInfo: pi }: CvInput) {
+type PhotoData = { data: Buffer; format: "jpg" | "png" } | null;
+
+function CvDoc({ profile: p, entries, version, privateInfo: pi, photo }: CvInput & { photo: PhotoData }) {
   const url = siteUrl();
   const contact = [p.city, p.email_public, url.replace(/^https?:\/\//, "")].filter(Boolean).join("   |   ");
-  const photo = storageUrl(p.photo_jpg_path);
   return (
     <Document title={`CV ${p.full_name}${version ? ` (${version.name})` : ""}`} author={p.full_name} language="id">
       <Page size="A4" style={s.page}>
@@ -132,6 +133,21 @@ function CvDoc({ profile: p, entries, version, privateInfo: pi }: CvInput) {
   );
 }
 
+async function loadPhoto(path: string | null | undefined): Promise<PhotoData> {
+  const url = storageUrl(path);
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000), cache: "no-store" });
+    if (!res.ok) return null;
+    const type = res.headers.get("content-type") ?? "";
+    if (!/jpe?g|png/.test(type)) return null;
+    return { data: Buffer.from(await res.arrayBuffer()), format: type.includes("png") ? "png" : "jpg" };
+  } catch {
+    return null; // foto tidak wajib: PDF tetap dibuat
+  }
+}
+
 export async function renderCvPdf(input: CvInput): Promise<Buffer> {
-  return renderToBuffer(<CvDoc {...input} />);
+  const photo = await loadPhoto(input.profile.photo_jpg_path);
+  return renderToBuffer(<CvDoc {...input} photo={photo} />);
 }

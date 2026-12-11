@@ -4,6 +4,7 @@ import { THEMES, type CvVersion, type Profile, type ProfilePrivate } from "@/lib
 import { deleteVersion, saveProfile, saveVersion } from "../actions";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { ChangePassword } from "@/components/admin/ChangePassword";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 const SECTIONS: [string, string][] = [
   ["sorotan", "Sorotan"],
@@ -150,9 +151,9 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
               </label>
               <button className="btn btn-ghost btn-small">{v ? "Simpan" : "Tambah versi"}</button>
               {v && (
-                <button formAction={deleteVersion} className="btn btn-ghost btn-small">
+                <ConfirmButton formAction={deleteVersion} message="Hapus versi CV ini? Tautan publiknya tidak akan berfungsi lagi.">
                   Hapus
-                </button>
+                </ConfirmButton>
               )}
             </div>
           </form>

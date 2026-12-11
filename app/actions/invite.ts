@@ -4,8 +4,10 @@ import { hasSupabase, publicClient } from "@/lib/supabase/server";
 export type InviteState = { ok: boolean; message: string };
 
 export async function sendInvitation(_prev: InviteState, form: FormData): Promise<InviteState> {
-  // Jebakan bot: kolom tersembunyi harus kosong
+  // Jebakan bot: kolom tersembunyi harus kosong, dan formulir tidak diisi dalam < 3 detik
   if (String(form.get("website") ?? "").trim()) return { ok: true, message: "" };
+  const openedAt = Number(form.get("t") ?? 0);
+  if (!openedAt || Date.now() - openedAt < 3000) return { ok: true, message: "" };
 
   const get = (k: string, max: number) => String(form.get(k) ?? "").trim().slice(0, max) || null;
   const row = {

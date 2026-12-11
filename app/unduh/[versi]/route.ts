@@ -10,7 +10,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ versi: string 
   const [profile, all, versions] = await Promise.all([getProfile(), getEntries(), getCvVersions()]);
   const version = versions.find((v) => v.slug === versi);
   if (!version) return new Response("Versi CV tidak ditemukan.", { status: 404 });
-  if (hasSupabase) {
+  const ua = _req.headers.get("user-agent") ?? "";
+  const isBot = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview/i.test(ua);
+  if (hasSupabase && !isBot) {
     // Hitung unduhan; kegagalan pencatatan tidak menghalangi unduhan
     await publicClient().from("cv_downloads").insert({ version_slug: version.slug }).then(() => null, () => null);
   }
@@ -21,6 +23,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ versi: string 
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="${file}"`,
       "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

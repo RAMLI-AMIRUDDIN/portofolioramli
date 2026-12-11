@@ -22,12 +22,12 @@ export default async function CvPage({ searchParams }: Props) {
         <div className="cv-tools">
           <div className="filters" role="group" aria-label="Versi CV" style={{ margin: 0 }}>
             {versions.map((x) => (
-              <Link key={x.slug} href={`/cv?versi=${x.slug}`} className="filter" aria-pressed={x.slug === v?.slug} scroll={false}>
+              <Link key={x.slug} href={`/cv?versi=${x.slug}`} className="filter" aria-current={x.slug === v?.slug ? "page" : undefined} scroll={false}>
                 {x.name}
               </Link>
             ))}
           </div>
-          <a className="btn btn-primary" href={`/unduh/${v?.slug ?? "lengkap"}`}>
+          <a className="btn btn-primary" rel="nofollow" href={`/unduh/${v?.slug ?? "lengkap"}`}>
             Unduh PDF
           </a>
         </div>

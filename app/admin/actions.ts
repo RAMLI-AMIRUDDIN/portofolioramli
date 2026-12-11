@@ -31,6 +31,17 @@ function fail(path: string, message: string): never {
   redirect(`${path}${sep}galat=${encodeURIComponent(message)}`);
 }
 
+/** Hanya terima tautan http/https (menolak javascript: dan sejenisnya). */
+function safeUrl(v: string | null): string | null {
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function friendly(msg: string) {
   if (/check constraint.*end_date|entries_check/i.test(msg)) return "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.";
   if (/slug.*unique|duplicate key/i.test(msg)) return "Alamat versi CV itu sudah dipakai. Pilih alamat lain.";
@@ -50,6 +61,9 @@ export async function saveEntry(form: FormData) {
   const end = parseDate(str(form, "end"));
   if (!start || !end)
     fail(back, "Format tanggal belum benar. Tulis tahun (2022), bulan (2022-05), atau tanggal lengkap (2022-05-21).");
+  if (start.date && end.date && start.precision !== end.precision)
+    fail(back, "Tulis tanggal mulai dan selesai dengan format yang sama, misalnya 2021 dan 2023, atau 2021-03 dan 2021-12.");
+  if (start.date && end.date && end.date < start.date) fail(back, "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.");
   const row = {
     kind: str(form, "kind") as EntryKind,
     title: str(form, "title") ?? "",
@@ -65,8 +79,8 @@ export async function saveEntry(form: FormData) {
     publisher: str(form, "publisher"),
     isbn: str(form, "isbn"),
     pub_status: str(form, "kind") === "publikasi" ? (str(form, "pub_status") ?? "terbit") : null,
-    url: str(form, "url"),
-    evidence_url: str(form, "evidence_url"),
+    url: safeUrl(str(form, "url")),
+    evidence_url: safeUrl(str(form, "evidence_url")),
     tags: (str(form, "tags") ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
     featured: form.get("featured") === "on",
     visibility: str(form, "visibility") ?? "publik",
@@ -74,6 +88,8 @@ export async function saveEntry(form: FormData) {
     sort_order: Number(str(form, "sort_order") ?? 0) || 0,
   };
   if (!row.title) fail(back, "Judul wajib diisi.");
+  if (str(form, "url") && !row.url) fail(back, "Tautan lain harus diawali https://");
+  if (str(form, "evidence_url") && !row.evidence_url) fail(back, "Tautan bukti harus diawali https://");
   if (id) {
     const { error } = await supabase.from("entries").update(row).eq("id", id);
     if (error) fail(back, friendly(error.message));
@@ -116,7 +132,7 @@ export async function updateMedia(form: FormData) {
   const id = str(form, "media_id")!;
   await supabase
     .from("media")
-    .update({ caption: str(form, "caption"), drive_url: str(form, "drive_url"), sort_order: Number(str(form, "sort_order") ?? 0) || 0 })
+    .update({ caption: str(form, "caption"), drive_url: safeUrl(str(form, "drive_url")), sort_order: Number(str(form, "sort_order") ?? 0) || 0 })
     .eq("id", id);
   refresh();
 }

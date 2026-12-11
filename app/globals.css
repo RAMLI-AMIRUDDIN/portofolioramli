@@ -190,7 +190,7 @@ a.tl-item:hover { border-color: var(--blue); }
 /* ===== Filter ===== */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .filter { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: 500 0.92rem var(--font-body); cursor: pointer; min-height: 38px; }
-.filter[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
+.filter[aria-pressed="true"], .filter[aria-current="page"] { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
 
 /* ===== Halaman detail ===== */
 .page-head { padding: 40px 0 8px; }

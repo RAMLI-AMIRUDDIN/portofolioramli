@@ -5,6 +5,7 @@ import { storageUrl } from "@/lib/format";
 import { KIND_LABEL, KIND_ORDER, type Entry, type Media } from "@/lib/types";
 import { deleteEntry, deleteMedia, removeCover, saveEntry, updateMedia } from "../../actions";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 function dateInput(d: string | null, p: Entry["date_precision"]) {
   if (!d) return "";
@@ -206,9 +207,9 @@ export default async function EditEntry({
                     <input aria-label="Urutan" name="sort_order" type="number" defaultValue={m.sort_order} style={{ padding: 8, border: "1px solid var(--line)", borderRadius: 6, width: 90 }} />
                     <div style={{ display: "flex", gap: 8 }}>
                       <button className="btn btn-ghost btn-small">Simpan</button>
-                      <button formAction={deleteMedia} className="btn btn-ghost btn-small">
+                      <ConfirmButton formAction={deleteMedia} message="Hapus foto ini? Foto tidak bisa dikembalikan.">
                         Hapus foto
-                      </button>
+                      </ConfirmButton>
                     </div>
                   </form>
                 </figure>
@@ -227,7 +228,7 @@ export default async function EditEntry({
                   <img src={storageUrl(e.cover_path) ?? ""} alt="Sampul" style={{ borderRadius: 6 }} />
                   <form action={removeCover} style={{ marginTop: 8 }}>
                     <input type="hidden" name="id" value={e.id} />
-                    <button className="btn btn-ghost btn-small">Hapus sampul</button>
+                    <ConfirmButton message="Hapus sampul buku ini?">Hapus sampul</ConfirmButton>
                   </form>
                 </div>
               )}
@@ -238,9 +239,13 @@ export default async function EditEntry({
           <section className="section" style={{ borderTop: "1px solid var(--line)" }}>
             <form action={deleteEntry}>
               <input type="hidden" name="id" value={e.id} />
-              <button className="btn btn-ghost" style={{ color: "#c5221f" }}>
+              <ConfirmButton
+                className="btn btn-ghost"
+                style={{ color: "#c5221f" }}
+                message="Hapus entri ini beserta semua fotonya? Tindakan ini tidak bisa dibatalkan."
+              >
                 Hapus entri ini beserta fotonya
-              </button>
+              </ConfirmButton>
             </form>
           </section>
         </>

@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/format";
 import { CopyLink } from "@/components/CopyLink";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { createShareLink, deleteShareLink, revokeShareLink } from "../actions";
 
 type Link = {
@@ -115,7 +116,7 @@ export default async function TautanAdmin({ searchParams }: { searchParams: Prom
                       </a>
                       <form action={revokeShareLink}>
                         <input type="hidden" name="id" value={l.id} />
-                        <button className="btn btn-ghost btn-small">Cabut</button>
+                        <ConfirmButton message="Cabut tautan ini? Orang yang memegang tautan tidak bisa membukanya lagi.">Cabut</ConfirmButton>
                       </form>
                     </>
                   )}

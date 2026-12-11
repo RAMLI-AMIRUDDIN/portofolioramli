@@ -1,9 +1,14 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { sendInvitation, type InviteState } from "@/app/actions/invite";
 
 export function InviteForm() {
   const [state, action, pending] = useActionState<InviteState, FormData>(sendInvitation, { ok: false, message: "" });
+  // Waktu formulir dibuka (diisi di perangkat pengunjung) untuk menyaring bot yang mengirim terlalu cepat
+  const openedAt = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (openedAt.current) openedAt.current.value = String(Date.now());
+  }, []);
   if (state.ok) {
     return <p className="notice">Undangan terkirim. Terima kasih, saya akan membalas lewat kontak yang Anda cantumkan.</p>;
   }
@@ -37,6 +42,7 @@ export function InviteForm() {
         <label htmlFor="inv-msg">Pesan</label>
         <textarea id="inv-msg" name="message" maxLength={2000} />
       </div>
+      <input type="hidden" name="t" ref={openedAt} defaultValue="" />
       <div className="hp" aria-hidden="true">
         <label htmlFor="inv-web">Situs web</label>
         <input id="inv-web" name="website" tabIndex={-1} autoComplete="off" />
