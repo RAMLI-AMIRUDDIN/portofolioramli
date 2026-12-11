@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatRange, storageUrl } from "@/lib/format";
 import { KIND_LABEL, KIND_ORDER, type Entry, type EntryKind } from "@/lib/types";
+import { gapOf, isGapKey, type GapKey } from "@/lib/gaps";
 
 type Row = Entry & { media?: { storage_path: string }[] };
 type StatusFilter = "semua" | "terbit" | "draf" | "sorotan";
@@ -12,12 +13,15 @@ export function AdminEntryList({
   toggle,
   initialKind,
   initialStatus,
+  initialNeed,
 }: {
   entries: Row[];
   toggle: (fd: FormData) => void | Promise<void>;
   initialKind?: string;
   initialStatus?: string;
+  initialNeed?: string;
 }) {
+  const [need, setNeed] = useState<GapKey | null>(isGapKey(initialNeed) ? initialNeed : null);
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<EntryKind | "semua">(
     KIND_ORDER.includes(initialKind as EntryKind) ? (initialKind as EntryKind) : "semua"
@@ -28,6 +32,7 @@ export function AdminEntryList({
     const needle = q.trim().toLowerCase();
     return entries.filter(
       (e) =>
+        (!need || gapOf(need).test(e)) &&
         (kind === "semua" || e.kind === kind) &&
         (status === "semua" ||
           (status === "terbit" && e.status === "published") ||
@@ -36,12 +41,20 @@ export function AdminEntryList({
         (!needle ||
           [e.title, e.institution, e.publisher, e.start_date?.slice(0, 4)].filter(Boolean).join(" ").toLowerCase().includes(needle))
     );
-  }, [entries, q, kind, status]);
+  }, [entries, q, kind, status, need]);
 
   const counts = (k: EntryKind) => entries.filter((e) => e.kind === k).length;
 
   return (
-    <section aria-label="Daftar entri">
+    <section aria-label="Daftar entri" id="daftar">
+      {need && (
+        <p className="notice need-chip">
+          Menampilkan entri yang {gapOf(need).label}.{" "}
+          <button type="button" className="link-btn" onClick={() => setNeed(null)}>
+            Tampilkan semua
+          </button>
+        </p>
+      )}
       <div className="list-tools">
         <input type="search" className="search" placeholder="Cari judul, lembaga, atau tahun" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari entri" />
         <select value={kind} onChange={(e) => setKind(e.target.value as EntryKind | "semua")} aria-label="Saring jenis">

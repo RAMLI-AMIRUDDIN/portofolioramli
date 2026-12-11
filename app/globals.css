@@ -909,3 +909,19 @@ html:has(dialog.lightbox[open]) { overflow: hidden; }
   .lightbox[open] .lb-stage img { animation: lb-in 0.22s ease-out; }
   @keyframes lb-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 }
+
+/* ===== Pengingat konten kosong (dasbor) ===== */
+.gaps { margin: 0 0 24px; }
+.gap-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.gap-item {
+  display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: 12px;
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-m);
+  color: var(--ink); text-decoration: none; background: var(--surface);
+}
+.gap-item::after { content: "›"; font-size: 1.4rem; color: var(--muted); }
+.gap-item:hover, .gap-item[aria-current] { border-color: var(--blue); background: var(--blue-soft); }
+.gap-item:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.gap-item b { font: 700 1.35rem/1 var(--font-display); color: var(--blue-deep); text-align: center; }
+.gap-item span { display: grid; gap: 2px; font-weight: 600; }
+.gap-item small { font-weight: 400; color: var(--muted); font-size: 0.86rem; }
+.need-chip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
