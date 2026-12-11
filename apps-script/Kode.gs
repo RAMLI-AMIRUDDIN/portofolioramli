@@ -18,7 +18,7 @@
  * → Versi: Versi baru → Terapkan. URL tetap sama.
  */
 
-const SITE = 'https://portofolioramli.vercel.app';
+const SITE = 'https://ramliamiruddin.vercel.app';
 const ROOT = 'Portofolio Ramli';
 const TAG = 'portofolio-ramli';        // penanda berkas milik situs; berkas lain tidak bisa dibuka lewat script ini
 const SIMPAN_CADANGAN = 26;            // jumlah cadangan mingguan yang disimpan (± 6 bulan)

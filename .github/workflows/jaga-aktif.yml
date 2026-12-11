@@ -11,6 +11,6 @@ jobs:
     steps:
       - name: Buka halaman yang membaca database
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "https://portofolioramli.vercel.app/cv")
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "https://ramliamiruddin.vercel.app/cv")
           echo "Status: $code"
           test "$code" = "200"

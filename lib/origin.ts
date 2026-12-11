@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { siteUrl } from "./format";
 
 /**
- * Alamat situs sesuai yang sedang dibuka pengunjung (mis. https://portofolioramli.vercel.app).
+ * Alamat situs sesuai yang sedang dibuka pengunjung (mis. https://ramliamiruddin.vercel.app).
  * Dipakai untuk tautan yang dibagikan, agar tetap benar walau NEXT_PUBLIC_SITE_URL keliru.
  */
 export async function requestOrigin(): Promise<string> {
