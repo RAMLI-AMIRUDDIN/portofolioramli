@@ -72,9 +72,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </ul>
       )}
 
-      <div className="dash">
-        <aside className="dash-side" aria-label="Ringkasan dan alat">
-          <dl className="mini-stats">
+      <dl className="mini-stats">
             <div>
               <dt>Tampil di situs</dt>
               <dd>{published}</dd>
@@ -92,6 +90,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               <dd>{dlTotal ?? 0}</dd>
             </div>
           </dl>
+
+      <div className="dash">
+        <aside className="dash-side" aria-label="Ringkasan dan alat">
 
           <section aria-labelledby="h-tambah" className="dash-box dash-box-add">
             <h2 id="h-tambah" className="dash-box-title">
@@ -145,15 +146,6 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               Alat
             </h2>
             <ul className="dash-tools">
-              <li>
-                <Link href="/admin/kartu">Kartu nama dan kode QR</Link>
-              </li>
-              <li>
-                <Link href="/admin/statistik">Statistik</Link>
-              </li>
-              <li>
-                <Link href="/admin/impor">Impor banyak entri</Link>
-              </li>
               <li>
                 <a href="/admin/ekspor">Cadangan data (JSON)</a>
               </li>

@@ -396,3 +396,49 @@ export async function removeEvidence(form: FormData) {
   refresh();
   revalidatePath(`/admin/entri/${id}`);
 }
+
+/* ===== Foto profil bergulir ===== */
+type ExtraPhoto = { path: string; jpg: string | null };
+
+/** Jadikan foto tambahan sebagai foto utama (foto utama lama pindah ke daftar tambahan). */
+export async function promoteProfilePhoto(form: FormData) {
+  const supabase = await admin();
+  const i = Number(str(form, "i"));
+  const { data } = await supabase.from("profile").select("photo_path, photo_jpg_path, photo_extra").eq("id", 1).single();
+  const list = ((data?.photo_extra ?? []) as ExtraPhoto[]).slice();
+  const pick = list[i];
+  if (!pick) return;
+  list.splice(i, 1);
+  if (data?.photo_path) list.unshift({ path: data.photo_path, jpg: data.photo_jpg_path ?? null });
+  await supabase.from("profile").update({ photo_path: pick.path, photo_jpg_path: pick.jpg, photo_extra: list.slice(0, 8) }).eq("id", 1);
+  refresh();
+  revalidatePath("/admin/profil");
+}
+
+export async function deleteProfilePhoto(form: FormData) {
+  const supabase = await admin();
+  const i = Number(str(form, "i"));
+  const { data } = await supabase.from("profile").select("photo_extra").eq("id", 1).single();
+  const list = ((data?.photo_extra ?? []) as ExtraPhoto[]).slice();
+  const [gone] = list.splice(i, 1);
+  if (!gone) return;
+  const { error } = await supabase.from("profile").update({ photo_extra: list }).eq("id", 1);
+  if (!error) await driveTrash([gone.path, gone.jpg]);
+  refresh();
+  revalidatePath("/admin/profil");
+}
+
+/** Geser urutan foto tambahan (arah -1 = ke depan, 1 = ke belakang). */
+export async function moveProfilePhoto(form: FormData) {
+  const supabase = await admin();
+  const i = Number(str(form, "i"));
+  const d = Number(str(form, "d")) < 0 ? -1 : 1;
+  const { data } = await supabase.from("profile").select("photo_extra").eq("id", 1).single();
+  const list = ((data?.photo_extra ?? []) as ExtraPhoto[]).slice();
+  const j = i + d;
+  if (!list[i] || !list[j]) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  await supabase.from("profile").update({ photo_extra: list }).eq("id", 1);
+  refresh();
+  revalidatePath("/admin/profil");
+}

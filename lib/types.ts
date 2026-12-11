@@ -95,6 +95,10 @@ export interface Profile {
   email_public: string | null;
   photo_path: string | null;
   photo_url?: string | null;
+  /** Foto tambahan yang bergulir di beranda */
+  photo_extra?: { path: string; jpg: string | null }[];
+  /** Semua foto untuk beranda: utama lalu tambahan */
+  photo_urls?: string[];
   photo_jpg_path?: string | null;
   links: { label: string; url: string }[];
   sections: string[];

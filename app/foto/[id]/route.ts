@@ -11,12 +11,13 @@ const notFound = () => new Response("Foto tidak ditemukan.", { status: 404, head
 /** Apakah ID Drive ini tercatat sebagai foto yang boleh dilihat publik (foto entri terbit, sampul, atau foto profil)? */
 async function isPublicPhoto(path: string) {
   const db = publicClient();
-  const [m, c, p] = await Promise.all([
+  const [m, c, p, x] = await Promise.all([
     db.from("media").select("id").eq("storage_path", path).limit(1),
     db.from("entries").select("id").eq("cover_path", path).limit(1),
     db.from("profile").select("id").or(`photo_path.eq.${path},photo_jpg_path.eq.${path}`).limit(1),
+    db.from("profile").select("id").contains("photo_extra", [{ path }]).limit(1),
   ]);
-  return !!(m.data?.length || c.data?.length || p.data?.length);
+  return !!(m.data?.length || c.data?.length || p.data?.length || x.data?.length);
 }
 
 async function isAdminPhoto(path: string) {

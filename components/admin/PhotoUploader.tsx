@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-type Mode = "media" | "cover" | "profile";
+type Mode = "media" | "cover" | "profile" | "profile_extra";
 
 /** Mengecilkan foto di perangkat sebelum diunggah (WebP untuk situs, JPEG untuk PDF). */
 async function compress(file: File, max = 1600, type = "image/webp"): Promise<{ blob: Blob; width: number; height: number }> {
@@ -45,19 +45,20 @@ export function PhotoUploader({ mode, entryId }: { mode: Mode; entryId?: string 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setBusy(true);
-    const list = mode === "media" ? [...files] : [files[0]];
+    const list = mode === "media" || mode === "profile_extra" ? [...files] : [files[0]];
     let done = 0;
     try {
       for (const file of list) {
         setStatus(`Mengunggah ${done + 1} dari ${list.length} ke Google Drive…`);
-        const main = await compress(file, mode === "profile" ? 1000 : 1600);
+        const isProfile = mode === "profile" || mode === "profile_extra";
+        const main = await compress(file, isProfile ? 1000 : 1600);
         const fd = new FormData();
         fd.set("mode", mode);
         if (entryId) fd.set("entryId", entryId);
         fd.set("file", main.blob, "foto");
         fd.set("width", String(main.width));
         fd.set("height", String(main.height));
-        if (mode === "profile") {
+        if (isProfile) {
           // Salinan JPEG kecil untuk PDF CV (PDF tidak mendukung WebP)
           const jpg = await compress(file, 600, "image/jpeg");
           fd.set("jpg", jpg.blob, "foto-cv.jpg");
@@ -78,7 +79,7 @@ export function PhotoUploader({ mode, entryId }: { mode: Mode; entryId?: string 
     }
   }
 
-  const label = mode === "media" ? "Tambah foto" : mode === "cover" ? "Unggah sampul" : "Ganti foto profil";
+  const label = mode === "media" ? "Tambah foto" : mode === "cover" ? "Unggah sampul" : mode === "profile_extra" ? "Tambah foto bergulir" : "Ganti foto utama";
   return (
     <div style={{ margin: "12px 0" }}>
       <label className="btn btn-blue" style={{ opacity: busy ? 0.6 : 1 }}>
@@ -87,7 +88,7 @@ export function PhotoUploader({ mode, entryId }: { mode: Mode; entryId?: string 
           ref={input}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/*"
-          multiple={mode === "media"}
+          multiple={mode === "media" || mode === "profile_extra"}
           disabled={busy}
           onChange={(ev) => upload(ev.target.files)}
           className="visually-hidden"

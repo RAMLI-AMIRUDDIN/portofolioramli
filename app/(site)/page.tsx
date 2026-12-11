@@ -3,6 +3,7 @@ import { Highlights, ProfileLinks, Shelf, SimpleList, Testimonials, Timeline, Pa
 import { InviteForm } from "@/components/InviteForm";
 import { MediaList } from "@/components/MediaList";
 import { AutoSlider } from "@/components/AutoSlider";
+import { HeroPhotos } from "@/components/HeroPhotos";
 import { Gallery } from "@/components/Gallery";
 import { collectPhotos } from "@/lib/gallery";
 import { countSummary, getEntries, getProfile } from "@/lib/data";
@@ -252,8 +253,7 @@ export default async function Home() {
           </div>
           <div className="portrait">
             {p.photo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.photo_url} alt={`Foto ${p.short_name}`} />
+              <HeroPhotos urls={p.photo_urls?.length ? p.photo_urls : [p.photo_url]} alt={`Foto ${p.short_name}`} />
             ) : (
               <span className="portrait-fallback" aria-hidden="true">
                 {p.short_name.charAt(0)}

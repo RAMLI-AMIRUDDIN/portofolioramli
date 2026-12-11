@@ -76,9 +76,11 @@ const fetchProfile = unstable_cache(
   async (): Promise<Profile> => {
     const { data, error } = await publicClient().from("profile").select("*").eq("id", 1).single();
     if (error || !data) throw new Error("Profil belum diisi di database.");
-    return { ...data, photo_url: storageUrl(data.photo_path) } as Profile;
+    const extra = ((data.photo_extra ?? []) as { path: string }[]).map((x) => storageUrl(x.path)).filter(Boolean) as string[];
+    const main = storageUrl(data.photo_path);
+    return { ...data, photo_url: main, photo_urls: [...(main ? [main] : []), ...extra] } as Profile;
   },
-  ["profil-v1"],
+  ["profil-v2"],
   CACHE
 );
 

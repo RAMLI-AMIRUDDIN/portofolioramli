@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/supabase/server";
 import { storageUrl } from "@/lib/format";
 import { THEMES, type CvVersion, type Profile, type ProfilePrivate } from "@/lib/types";
-import { deleteVersion, saveProfile, saveVersion } from "../actions";
+import { deleteVersion, saveProfile, saveVersion, promoteProfilePhoto, deleteProfilePhoto, moveProfilePhoto } from "../actions";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { ChangePassword } from "@/components/admin/ChangePassword";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
@@ -53,13 +53,61 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
       {tersimpan && <p className="notice">Tersimpan.</p>}
       {galat && <p className="notice error">{galat}</p>}
 
-      <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
-        {profile.photo_path && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={storageUrl(profile.photo_path) ?? ""} alt="Foto profil" style={{ width: 96, height: 96, objectFit: "cover", borderRadius: "50%" }} />
-        )}
-        <PhotoUploader mode="profile" />
-      </div>
+      <section className="form-card photo-admin" aria-labelledby="h-foto">
+        <h2 id="h-foto" className="form-card-title">
+          Foto profil
+        </h2>
+        <p className="hint" style={{ marginTop: 0 }}>
+          Foto utama dipakai di CV PDF dan pratinjau tautan. Foto tambahan (maks. 8) bergulir bergantian dengan foto utama di beranda.
+        </p>
+        <div className="photo-admin-grid">
+          <figure className="photo-tile is-main">
+            {profile.photo_path ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={storageUrl(profile.photo_path) ?? ""} alt="Foto utama" />
+            ) : (
+              <span className="photo-empty">Belum ada foto</span>
+            )}
+            <figcaption>Utama</figcaption>
+          </figure>
+          {(profile.photo_extra ?? []).map((x, i, arr) => (
+            <figure className="photo-tile" key={x.path}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={storageUrl(x.path) ?? ""} alt={`Foto tambahan ${i + 1}`} />
+              <figcaption>
+                <form action={moveProfilePhoto}>
+                  <input type="hidden" name="i" value={i} />
+                  <input type="hidden" name="d" value="-1" />
+                  <button className="icon-btn" disabled={i === 0} aria-label={`Geser foto ${i + 1} ke depan`} title="Geser ke depan">
+                    ←
+                  </button>
+                </form>
+                <form action={promoteProfilePhoto}>
+                  <input type="hidden" name="i" value={i} />
+                  <button className="link-btn" title="Jadikan foto utama">
+                    Jadikan utama
+                  </button>
+                </form>
+                <form action={moveProfilePhoto}>
+                  <input type="hidden" name="i" value={i} />
+                  <input type="hidden" name="d" value="1" />
+                  <button className="icon-btn" disabled={i === arr.length - 1} aria-label={`Geser foto ${i + 1} ke belakang`} title="Geser ke belakang">
+                    →
+                  </button>
+                </form>
+                <form action={deleteProfilePhoto}>
+                  <input type="hidden" name="i" value={i} />
+                  <ConfirmButton message="Hapus foto ini? Berkas dipindah ke Sampah di Drive.">Hapus</ConfirmButton>
+                </form>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="photo-admin-actions">
+          <PhotoUploader mode="profile" />
+          {(profile.photo_extra ?? []).length < 8 && <PhotoUploader mode="profile_extra" />}
+        </div>
+      </section>
 
       <form action={saveProfile} className="form">
         <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16, maxWidth: "none" }}>
