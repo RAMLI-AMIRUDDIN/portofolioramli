@@ -15,7 +15,9 @@ async function isPublicPhoto(path: string) {
     db.from("media").select("id").eq("storage_path", path).limit(1),
     db.from("entries").select("id").eq("cover_path", path).limit(1),
     db.from("profile").select("id").or(`photo_path.eq.${path},photo_jpg_path.eq.${path}`).limit(1),
-    db.from("profile").select("id").contains("photo_extra", [{ path }]).limit(1),
+    // jsonb: kirim sebagai teks JSON. Bila diberi array, supabase-js membentuk literal array Postgres
+    // ("{[object Object]}") sehingga kueri gagal dan foto tambahan selalu ditolak.
+    db.from("profile").select("id").contains("photo_extra", JSON.stringify([{ path }])).limit(1),
   ]);
   return !!(m.data?.length || c.data?.length || p.data?.length || x.data?.length);
 }
@@ -23,11 +25,12 @@ async function isPublicPhoto(path: string) {
 async function isAdminPhoto(path: string) {
   const a = await requireAdmin();
   if (!a) return false;
-  const [m, c] = await Promise.all([
+  const [m, c, x] = await Promise.all([
     a.supabase.from("media").select("id").eq("storage_path", path).limit(1),
     a.supabase.from("entries").select("id").eq("cover_path", path).limit(1),
+    a.supabase.from("profile").select("id").contains("photo_extra", JSON.stringify([{ path }])).limit(1),
   ]);
-  return !!(m.data?.length || c.data?.length);
+  return !!(m.data?.length || c.data?.length || x.data?.length);
 }
 
 // Menampilkan foto dari Google Drive, hanya untuk ID yang tercatat di database
