@@ -1,7 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { browserClient } from "@/lib/supabase/browser";
 
 type Mode = "media" | "cover" | "profile";
 
@@ -28,9 +27,12 @@ async function compress(file: File, max = 1600, type = "image/webp"): Promise<{ 
   }
   ctx.drawImage(bmp, 0, 0, width, height);
   bmp.close();
-  const blob = await new Promise<Blob>((res, rej) =>
-    canvas.toBlob((b) => (b ? res(b) : rej(new Error("Foto gagal diproses di perangkat ini."))), type, 0.85)
-  );
+  let blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, type, 0.85));
+  // Beberapa browser lama belum bisa membuat WebP: pakai JPEG
+  if (!blob || (type === "image/webp" && blob.type !== "image/webp")) {
+    blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+  }
+  if (!blob) throw new Error("Foto gagal diproses di perangkat ini.");
   return { blob, width, height };
 }
 
@@ -43,68 +45,34 @@ export function PhotoUploader({ mode, entryId }: { mode: Mode; entryId?: string 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setBusy(true);
-    const supabase = browserClient();
     const list = mode === "media" ? [...files] : [files[0]];
     let done = 0;
     try {
-      // Urutan foto baru melanjutkan foto yang sudah ada
-      let startOrder = 0;
-      if (mode === "media") {
-        const { count } = await supabase.from("media").select("id", { count: "exact", head: true }).eq("entry_id", entryId);
-        startOrder = count ?? 0;
-      }
-      // Berkas lama yang akan diganti (sampul / foto profil), dihapus setelah penggantian berhasil
-      let oldPaths: string[] = [];
-      if (mode === "cover") {
-        const { data } = await supabase.from("entries").select("cover_path").eq("id", entryId).single();
-        oldPaths = [data?.cover_path].filter(Boolean) as string[];
-      } else if (mode === "profile") {
-        const { data } = await supabase.from("profile").select("photo_path, photo_jpg_path").eq("id", 1).single();
-        oldPaths = [data?.photo_path, data?.photo_jpg_path].filter(Boolean) as string[];
-      }
-
       for (const file of list) {
-        setStatus(`Mengunggah ${done + 1} dari ${list.length}…`);
-        const { blob, width, height } = await compress(file, mode === "profile" ? 1000 : 1600);
-        const folder = mode === "profile" ? "profil" : `entri/${entryId}`;
-        const path = `${folder}/${crypto.randomUUID()}.webp`;
-        const { error } = await supabase.storage.from("media").upload(path, blob, { contentType: "image/webp", upsert: false });
-        if (error) throw error;
-        let e2: { message: string } | null = null;
-        if (mode === "media") {
-          ({ error: e2 } = await supabase
-            .from("media")
-            .insert({ entry_id: entryId, storage_path: path, width, height, sort_order: startOrder + done }));
-        } else if (mode === "cover") {
-          ({ error: e2 } = await supabase.from("entries").update({ cover_path: path }).eq("id", entryId));
-        } else {
+        setStatus(`Mengunggah ${done + 1} dari ${list.length} ke Google Drive…`);
+        const main = await compress(file, mode === "profile" ? 1000 : 1600);
+        const fd = new FormData();
+        fd.set("mode", mode);
+        if (entryId) fd.set("entryId", entryId);
+        fd.set("file", main.blob, "foto");
+        fd.set("width", String(main.width));
+        fd.set("height", String(main.height));
+        if (mode === "profile") {
           // Salinan JPEG kecil untuk PDF CV (PDF tidak mendukung WebP)
           const jpg = await compress(file, 600, "image/jpeg");
-          const jpgPath = `profil/${crypto.randomUUID()}.jpg`;
-          const { error: ej } = await supabase.storage.from("media").upload(jpgPath, jpg.blob, { contentType: "image/jpeg", upsert: false });
-          if (ej) {
-            await supabase.storage.from("media").remove([path]);
-            throw ej;
-          }
-          ({ error: e2 } = await supabase.from("profile").update({ photo_path: path, photo_jpg_path: jpgPath }).eq("id", 1));
-          if (e2) await supabase.storage.from("media").remove([jpgPath]);
+          fd.set("jpg", jpg.blob, "foto-cv.jpg");
         }
-        if (e2) {
-          await supabase.storage.from("media").remove([path]); // jangan tinggalkan berkas yatim
-          throw new Error(e2.message);
-        }
+        const res = await fetch("/admin/unggah", { method: "POST", body: fd });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
+        if (!res.ok || !data.ok) throw new Error(data.message || `Server menjawab ${res.status}.`);
         done++;
       }
-      if (oldPaths.length) await supabase.storage.from("media").remove(oldPaths);
-      setStatus(`${done} foto terunggah.`);
+      setStatus(`${done} foto tersimpan di Google Drive.`);
     } catch (err) {
       const msg = (err as Error).message || "galat tidak diketahui";
       setStatus(`Unggahan berhenti: ${msg}${done ? ` ${done} foto sebelumnya sudah tersimpan.` : ""}`);
     } finally {
-      if (done > 0) {
-        await fetch("/admin/segarkan", { method: "POST" }).catch(() => null);
-        router.refresh();
-      }
+      if (done > 0) router.refresh();
       if (input.current) input.current.value = ""; // agar foto yang sama bisa dipilih lagi
       setBusy(false);
     }

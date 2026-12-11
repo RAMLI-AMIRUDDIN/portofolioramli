@@ -82,7 +82,18 @@ npm run dev
 
 Tanpa `.env.local`, situs memakai `data/seed.json` sehingga tampilan bisa dicoba; panel admin dan formulir aktif setelah Supabase disetel.
 
-## Cadangan
+## Penyimpanan Google Drive (foto dan cadangan)
 
-- Dari panel: **Kelola > Unduh CV lengkap > Cadangan data (JSON)**.
-- Otomatis mingguan: isi secret `SUPABASE_DB_URL` di GitHub, workflow `Cadangan database` menyimpan hasilnya sebagai artefak 90 hari.
+Foto situs dan cadangan data tersimpan di Google Drive akun **conselor12.bk@gmail.com**, folder **Portofolio Ramli**,
+lewat Google Apps Script (`apps-script/Kode.gs`). Script yang sama membuat cadangan setiap Senin dini hari
+(26 cadangan terakhir disimpan) dan membuka situs setiap 2 hari agar database Supabase gratis tidak berhenti.
+
+Pemasangan (sekali):
+1. Buka script.google.com dengan akun conselor12.bk@gmail.com → **Proyek baru** → tempel isi `apps-script/Kode.gs` → Simpan.
+2. Pilih fungsi **setup** → **Jalankan** → izinkan akses → salin TOKEN dari **Log eksekusi**.
+3. **Terapkan → Deployment baru → Aplikasi web**: *Jalankan sebagai* **Saya**, *Yang memiliki akses* **Siapa saja** → salin URL.
+4. Vercel > Settings > Environment Variables: `GAS_URL` (URL tadi), `DRIVE_TOKEN` (token tadi),
+   `SUPABASE_SECRET_KEY` (Supabase > Project Settings > API Keys > Secret keys) → **Redeploy**.
+5. Uji: di Apps Script jalankan **ujiCadangan**; berkas cadangan muncul di folder *Portofolio Ramli/Cadangan*.
+
+Cadangan manual tetap bisa diunduh dari **Kelola > Unduh CV lengkap > Cadangan data (JSON)**.

@@ -191,7 +191,7 @@ export default async function EditEntry({
               Foto
             </h2>
             <p className="muted">
-              Foto dikompres otomatis sebelum diunggah. Simpan foto asli di Drive dan tempel tautannya di keterangan foto bila perlu.
+              Foto dikecilkan otomatis lalu disimpan di Google Drive Anda (folder Portofolio Ramli/Foto). Bila perlu, tempel tautan foto aslinya di isian di bawah foto.
               Hindari foto close-up wajah murid tanpa izin.
             </p>
             <PhotoUploader mode="media" entryId={e.id!} />

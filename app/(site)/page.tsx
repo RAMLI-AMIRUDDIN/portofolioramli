@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Highlights, ProfileLinks, Shelf, SimpleList, Testimonials, Timeline } from "@/components/Blocks";
 import { InviteForm } from "@/components/InviteForm";
 import { countSummary, getEntries, getProfile } from "@/lib/data";
-import { siteUrl } from "@/lib/format";
+import { absoluteUrl, siteUrl } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 
 const DEFAULT_SECTIONS = ["sorotan", "garis_waktu", "buku", "pembicara", "praktik_baik", "karya_digital", "sertifikasi", "testimoni", "undangan"];
@@ -163,7 +163,7 @@ export default async function Home() {
     jobTitle: p.headline,
     description: p.summary,
     url: siteUrl(),
-    image: p.photo_url ?? undefined,
+    image: absoluteUrl(p.photo_url),
     email: p.email_public ? `mailto:${p.email_public}` : undefined,
     address: p.city ? { "@type": "PostalAddress", addressRegion: p.city, addressCountry: "ID" } : undefined,
     sameAs: p.links?.map((l) => l.url),

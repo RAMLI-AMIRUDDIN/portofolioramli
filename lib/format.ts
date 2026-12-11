@@ -30,11 +30,19 @@ export function yearOf(e: Pick<Entry, "start_date">): number | null {
   return e.start_date ? Number(e.start_date.slice(0, 4)) : null;
 }
 
+/** Alamat tampil sebuah berkas: "drive:<id>" → /foto/<id> (Google Drive), selain itu Supabase Storage (lama). */
 export function storageUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (/^https?:\/\//.test(path)) return path;
+  if (path.startsWith("drive:")) return `/foto/${path.slice(6)}`;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return base ? `${base}/storage/v1/object/public/media/${path}` : null;
+}
+
+/** Jadikan alamat relatif menjadi lengkap (untuk data mesin pencari dan pratinjau tautan). */
+export function absoluteUrl(u: string | null | undefined): string | undefined {
+  if (!u) return undefined;
+  return /^https?:\/\//.test(u) ? u : `${siteUrl()}${u}`;
 }
 
 export function siteUrl(): string {

@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/supabase/server";
+import { driveTrash } from "@/lib/drive";
 import type { EntryKind } from "@/lib/types";
 
 async function admin() {
@@ -108,9 +109,9 @@ export async function deleteEntry(form: FormData) {
   const { data: media } = await supabase.from("media").select("storage_path").eq("entry_id", id);
   const { data: entry } = await supabase.from("entries").select("cover_path").eq("id", id).single();
   const paths = [...(media ?? []).map((m) => m.storage_path), entry?.cover_path].filter(Boolean) as string[];
-  if (paths.length) await supabase.storage.from("media").remove(paths);
   const { error } = await supabase.from("entries").delete().eq("id", id);
   if (error) fail(`/admin/entri/${id}`, friendly(error.message));
+  await driveTrash(paths); // berkas dibuang setelah entri benar-benar terhapus
   refresh();
   redirect("/admin?terhapus=1");
 }
@@ -120,8 +121,8 @@ export async function deleteMedia(form: FormData) {
   const id = str(form, "media_id")!;
   const { data } = await supabase.from("media").select("storage_path, entry_id").eq("id", id).single();
   if (data) {
-    await supabase.storage.from("media").remove([data.storage_path]);
-    await supabase.from("media").delete().eq("id", id);
+    const { error } = await supabase.from("media").delete().eq("id", id);
+    if (!error) await driveTrash([data.storage_path]);
     refresh();
     revalidatePath(`/admin/entri/${data.entry_id}`);
   }
@@ -141,8 +142,8 @@ export async function removeCover(form: FormData) {
   const supabase = await admin();
   const id = str(form, "id")!;
   const { data } = await supabase.from("entries").select("cover_path").eq("id", id).single();
-  if (data?.cover_path) await supabase.storage.from("media").remove([data.cover_path]);
-  await supabase.from("entries").update({ cover_path: null }).eq("id", id);
+  const { error } = await supabase.from("entries").update({ cover_path: null }).eq("id", id);
+  if (!error) await driveTrash([data?.cover_path]);
   refresh();
   revalidatePath(`/admin/entri/${id}`);
 }

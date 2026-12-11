@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const a = await requireAdmin();
   if (!a) return new Response("Tidak diizinkan", { status: 403 });
-  const tables = ["profile", "profile_private", "entries", "media", "cv_versions", "invitations"] as const;
+  const tables = ["profile", "profile_private", "entries", "media", "cv_versions", "invitations", "share_links", "cv_downloads"] as const;
   const out: Record<string, unknown> = { exported_at: new Date().toISOString() };
   for (const t of tables) {
     const { data, error } = await a.supabase.from(t).select("*");

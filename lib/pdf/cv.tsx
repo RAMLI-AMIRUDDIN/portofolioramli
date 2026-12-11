@@ -1,7 +1,8 @@
 import "server-only";
 import path from "node:path";
 import { Document, Font, Image, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { formatRange, siteUrl, storageUrl } from "@/lib/format";
+import { absoluteUrl, formatRange, siteUrl, storageUrl } from "@/lib/format";
+import { driveGet, driveIdOf } from "@/lib/drive";
 import { KIND_LABEL, KIND_ORDER, type CvVersion, type Entry, type Profile, type ProfilePrivate } from "@/lib/types";
 
 const dir = path.join(process.cwd(), "lib/pdf/fonts");
@@ -134,7 +135,13 @@ function CvDoc({ profile: p, entries, version, privateInfo: pi, photo }: CvInput
 }
 
 async function loadPhoto(path: string | null | undefined): Promise<PhotoData> {
-  const url = storageUrl(path);
+  const driveId = driveIdOf(path);
+  if (driveId) {
+    const f = await driveGet(driveId);
+    if (!f || !/jpe?g|png/.test(f.mimeType)) return null;
+    return { data: f.bytes, format: f.mimeType.includes("png") ? "png" : "jpg" };
+  }
+  const url = absoluteUrl(storageUrl(path));
   if (!url) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(4000), cache: "no-store" });

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/supabase/server";
+import { driveConfigured } from "@/lib/drive";
 import { formatRange } from "@/lib/format";
 import { KIND_LABEL, KIND_ORDER, type Entry } from "@/lib/types";
 
@@ -54,6 +55,12 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
+      {!driveConfigured && (
+        <p className="notice error">
+          Penyimpanan Google Drive belum tersambung, jadi foto belum bisa diunggah. Ikuti panduan pemasangan Apps Script, lalu isi
+          GAS_URL dan DRIVE_TOKEN di Vercel.
+        </p>
+      )}
       {terhapus && <p className="notice">Entri dihapus.</p>}
       {!!newInv && (
         <p className="notice">

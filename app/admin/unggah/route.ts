@@ -1,0 +1,81 @@
+import { revalidatePath } from "next/cache";
+import { driveConfigured, driveTrash, driveUpload } from "@/lib/drive";
+import { requireAdmin } from "@/lib/supabase/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const MAX_BYTES = 4 * 1024 * 1024; // foto sudah dikecilkan di perangkat; batas aman Vercel 4,5 MB
+const OK_TYPES = ["image/webp", "image/jpeg", "image/png"];
+
+const err = (message: string, status = 400) => Response.json({ ok: false, message }, { status });
+
+/**
+ * Menerima foto yang sudah dikecilkan dari panel, menyimpannya ke Google Drive,
+ * lalu mencatatnya di database. mode: media (foto entri) | cover (sampul buku) | profile (foto profil).
+ */
+export async function POST(req: Request) {
+  const admin = await requireAdmin();
+  if (!admin) return err("Sesi berakhir. Silakan masuk lagi.", 401);
+  if (!driveConfigured) return err("Penyimpanan Google Drive belum tersambung. Isi GAS_URL dan DRIVE_TOKEN di Vercel.", 503);
+  const { supabase } = admin;
+
+  const form = await req.formData();
+  const mode = String(form.get("mode") ?? "");
+  const entryId = String(form.get("entryId") ?? "");
+  const main = form.get("file");
+  const jpg = form.get("jpg");
+  if (!(main instanceof Blob) || !OK_TYPES.includes(main.type) || main.size > MAX_BYTES) return err("Berkas foto tidak sah atau terlalu besar.");
+  if (!["media", "cover", "profile"].includes(mode)) return err("Jenis unggahan tidak dikenal.");
+  if (mode !== "profile" && !/^[0-9a-f-]{36}$/.test(entryId)) return err("Entri tidak dikenal.");
+
+  const folder = mode === "profile" ? "profil" : `entri/${entryId}`;
+  const ext = main.type === "image/webp" ? "webp" : main.type === "image/png" ? "png" : "jpg";
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+
+  let path: string;
+  try {
+    path = await driveUpload(await main.arrayBuffer(), main.type, `${mode}-${stamp}.${ext}`, folder);
+  } catch (e) {
+    return err((e as Error).message, 502);
+  }
+
+  if (mode === "media") {
+    const { count } = await supabase.from("media").select("id", { count: "exact", head: true }).eq("entry_id", entryId);
+    const width = Number(form.get("width")) || null;
+    const height = Number(form.get("height")) || null;
+    const { error } = await supabase.from("media").insert({ entry_id: entryId, storage_path: path, width, height, sort_order: count ?? 0 });
+    if (error) {
+      await driveTrash([path]);
+      return err(`Foto tersimpan di Drive tetapi gagal dicatat: ${error.message}`, 500);
+    }
+  } else if (mode === "cover") {
+    const { data: old } = await supabase.from("entries").select("cover_path").eq("id", entryId).single();
+    const { error } = await supabase.from("entries").update({ cover_path: path }).eq("id", entryId);
+    if (error) {
+      await driveTrash([path]);
+      return err(`Sampul gagal dicatat: ${error.message}`, 500);
+    }
+    await driveTrash([old?.cover_path]);
+  } else {
+    let jpgPath: string | null = null;
+    if (jpg instanceof Blob && jpg.type === "image/jpeg" && jpg.size <= MAX_BYTES) {
+      try {
+        jpgPath = await driveUpload(await jpg.arrayBuffer(), "image/jpeg", `profil-cv-${stamp}.jpg`, "profil");
+      } catch {
+        jpgPath = null; // foto untuk PDF tidak wajib
+      }
+    }
+    const { data: old } = await supabase.from("profile").select("photo_path, photo_jpg_path").eq("id", 1).single();
+    const { error } = await supabase.from("profile").update({ photo_path: path, photo_jpg_path: jpgPath }).eq("id", 1);
+    if (error) {
+      await driveTrash([path, jpgPath]);
+      return err(`Foto profil gagal dicatat: ${error.message}`, 500);
+    }
+    await driveTrash([old?.photo_path, old?.photo_jpg_path]);
+  }
+
+  revalidatePath("/", "layout");
+  return Response.json({ ok: true, path });
+}

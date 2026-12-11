@@ -13,6 +13,16 @@ export function publicClient() {
   });
 }
 
+/**
+ * Klien berhak penuh, HANYA untuk tugas server tanpa login (cadangan otomatis).
+ * Memakai SUPABASE_SECRET_KEY yang tidak pernah dikirim ke browser.
+ */
+export function secretClient() {
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!key || !process.env.NEXT_PUBLIC_SUPABASE_URL) return null;
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
 /** Klien dengan sesi pengguna (cookie): untuk panel admin. */
 export async function sessionClient() {
   const store = await cookies();
