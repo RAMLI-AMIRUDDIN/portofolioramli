@@ -23,5 +23,44 @@ export async function sendInvitation(_prev: InviteState, form: FormData): Promis
   if (!hasSupabase) return { ok: false, message: "Formulir aktif setelah database tersambung." };
   const { error } = await publicClient().from("invitations").insert(row);
   if (error) return { ok: false, message: "Undangan belum terkirim. Coba lagi beberapa saat lagi." };
+  await notifyOwner(row);
   return { ok: true, message: "" };
+}
+
+/**
+ * Email pemberitahuan ke pengelola lewat Resend. Aktif hanya bila RESEND_API_KEY
+ * dan NOTIFY_EMAIL diisi di Vercel. Kegagalan email tidak menggagalkan undangan.
+ */
+async function notifyOwner(row: Record<string, string | null>) {
+  const key = process.env.RESEND_API_KEY;
+  const to = process.env.NOTIFY_EMAIL;
+  if (!key || !to) return;
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+  const text = [
+    `Undangan narasumber baru dari ${row.name}${row.organization ? `, ${row.organization}` : ""}.`,
+    "",
+    `Kontak: ${row.contact}`,
+    row.event_date ? `Tanggal kegiatan: ${row.event_date}` : null,
+    row.topic ? `Tema: ${row.topic}` : null,
+    row.message ? `\nPesan:\n${row.message}` : null,
+    "",
+    site ? `Buka di panel: ${site}/admin/undangan` : null,
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.NOTIFY_FROM || "Portofolio <onboarding@resend.dev>",
+        to: [to],
+        subject: `Undangan narasumber: ${row.name}`,
+        text,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    // diabaikan: undangan sudah tersimpan dan tampil di panel
+  }
 }

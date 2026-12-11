@@ -73,6 +73,7 @@ export interface Profile {
   email_public: string | null;
   photo_path: string | null;
   photo_url?: string | null;
+  photo_jpg_path?: string | null;
   links: { label: string; url: string }[];
   sections: string[];
   theme: ThemeName;

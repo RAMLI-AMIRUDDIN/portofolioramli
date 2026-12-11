@@ -6,7 +6,7 @@ import { browserClient } from "@/lib/supabase/browser";
 type Mode = "media" | "cover" | "profile";
 
 /** Mengecilkan foto di perangkat (WebP, sisi terpanjang 1600 px) sebelum diunggah. */
-async function compress(file: File, max = 1600): Promise<{ blob: Blob; width: number; height: number }> {
+async function compress(file: File, max = 1600, type = "image/webp"): Promise<{ blob: Blob; width: number; height: number }> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const width = Math.round(bmp.width * scale);
@@ -15,7 +15,7 @@ async function compress(file: File, max = 1600): Promise<{ blob: Blob; width: nu
   canvas.width = width;
   canvas.height = height;
   canvas.getContext("2d")!.drawImage(bmp, 0, 0, width, height);
-  const blob = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Gagal memproses foto"))), "image/webp", 0.82));
+  const blob = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Gagal memproses foto"))), type, 0.85));
   return { blob, width, height };
 }
 
@@ -45,7 +45,12 @@ export function PhotoUploader({ mode, entryId }: { mode: Mode; entryId?: string 
           const { error: e2 } = await supabase.from("entries").update({ cover_path: path }).eq("id", entryId);
           if (e2) throw e2;
         } else {
-          const { error: e2 } = await supabase.from("profile").update({ photo_path: path }).eq("id", 1);
+          // Salinan JPEG kecil untuk PDF CV (PDF tidak mendukung WebP)
+          const jpg = await compress(file, 600, "image/jpeg");
+          const jpgPath = `profil/${crypto.randomUUID()}.jpg`;
+          const { error: ej } = await supabase.storage.from("media").upload(jpgPath, jpg.blob, { contentType: "image/jpeg", upsert: false });
+          if (ej) throw ej;
+          const { error: e2 } = await supabase.from("profile").update({ photo_path: path, photo_jpg_path: jpgPath }).eq("id", 1);
           if (e2) throw e2;
         }
         done++;

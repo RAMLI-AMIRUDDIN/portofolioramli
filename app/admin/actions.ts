@@ -1,4 +1,5 @@
 "use server";
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/supabase/server";
@@ -203,4 +204,34 @@ export async function signOut() {
   const supabase = await sessionClient();
   await supabase.auth.signOut();
   redirect("/masuk");
+}
+
+export async function createShareLink(form: FormData) {
+  const supabase = await admin();
+  const label = str(form, "label");
+  const version = str(form, "version_slug");
+  const days = Number(str(form, "days") ?? "30");
+  if (!label || !version) fail("/admin/tautan", "Isi keterangan dan pilih versi CV.");
+  const { error } = await supabase.from("share_links").insert({
+    token: randomBytes(24).toString("hex"),
+    label,
+    version_slug: version,
+    include_private: form.get("include_private") === "on",
+    expires_at: days > 0 ? new Date(Date.now() + days * 864e5).toISOString() : null,
+  });
+  if (error) fail("/admin/tautan", friendly(error.message));
+  revalidatePath("/admin/tautan");
+  redirect("/admin/tautan?dibuat=1");
+}
+
+export async function revokeShareLink(form: FormData) {
+  const supabase = await admin();
+  await supabase.from("share_links").update({ revoked: true }).eq("id", str(form, "id")!);
+  revalidatePath("/admin/tautan");
+}
+
+export async function deleteShareLink(form: FormData) {
+  const supabase = await admin();
+  await supabase.from("share_links").delete().eq("id", str(form, "id")!);
+  revalidatePath("/admin/tautan");
 }

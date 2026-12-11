@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookCover } from "@/components/Blocks";
 import { getEntry } from "@/lib/data";
-import { formatRange } from "@/lib/format";
+import { formatRange, siteUrl } from "@/lib/format";
+import { CopyLink } from "@/components/CopyLink";
 import { KIND_LABEL } from "@/lib/types";
 
 type Props = { params: Promise<{ id: string }> };
@@ -70,6 +71,17 @@ export default async function EntryPage({ params }: Props) {
                 </div>
               ))}
           </dl>
+          <div style={{ display: "grid", gap: 10, marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--line)" }}>
+            <a
+              className="btn btn-blue btn-small"
+              href={`https://wa.me/?text=${encodeURIComponent(`${e.title}: ${siteUrl()}/entri/${e.id}`)}`}
+              target="_blank"
+              rel="noopener"
+            >
+              Bagikan lewat WhatsApp
+            </a>
+            <CopyLink url={`${siteUrl()}/entri/${e.id}`} />
+          </div>
           {(e.evidence_url || e.url) && (
             <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
               {e.evidence_url && (

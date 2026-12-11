@@ -5,6 +5,7 @@ import { KIND_LABEL, KIND_ORDER, type Entry } from "@/lib/types";
 
 export function FilterableList({ entries, mode }: { entries: Entry[]; mode: "kind" | "year" }) {
   const [active, setActive] = useState<string>("semua");
+  const [q, setQ] = useState("");
 
   const options = useMemo(() => {
     if (mode === "kind") {
@@ -18,10 +19,33 @@ export function FilterableList({ entries, mode }: { entries: Entry[]; mode: "kin
     return years.sort().reverse().map((y) => ({ value: y, label: y, count: entries.filter((e) => e.start_date?.startsWith(y)).length }));
   }, [entries, mode]);
 
-  const shown = active === "semua" ? entries : entries.filter((e) => (mode === "kind" ? e.kind === active : e.start_date?.startsWith(active)));
+  const needle = q.trim().toLowerCase();
+  const shown = entries
+    .filter((e) => active === "semua" || (mode === "kind" ? e.kind === active : e.start_date?.startsWith(active)))
+    .filter(
+      (e) =>
+        !needle ||
+        [e.title, e.institution, e.publisher, e.category, e.level, e.description, e.start_date?.slice(0, 4)]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(needle)
+    );
 
   return (
     <>
+      <div className="field" style={{ maxWidth: 420, marginBottom: 14 }}>
+        <label htmlFor="cari" className="visually-hidden">
+          Cari
+        </label>
+        <input
+          id="cari"
+          type="search"
+          placeholder="Cari judul, lembaga, atau tahun"
+          value={q}
+          onChange={(ev) => setQ(ev.target.value)}
+        />
+      </div>
       <div className="filters" role="group" aria-label="Saring">
         <button className="filter" aria-pressed={active === "semua"} onClick={() => setActive("semua")}>
           Semua ({entries.length})
@@ -32,7 +56,13 @@ export function FilterableList({ entries, mode }: { entries: Entry[]; mode: "kin
           </button>
         ))}
       </div>
-      <Timeline entries={shown} />
+      {shown.length ? (
+        <Timeline entries={shown} />
+      ) : (
+        <p className="muted" role="status">
+          Tidak ada yang cocok dengan “{q}”. Coba kata lain atau pilih “Semua”.
+        </p>
+      )}
     </>
   );
 }

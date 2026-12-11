@@ -1,7 +1,7 @@
 import "server-only";
 import path from "node:path";
-import { Document, Font, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { formatRange, siteUrl } from "@/lib/format";
+import { Document, Font, Image, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { formatRange, siteUrl, storageUrl } from "@/lib/format";
 import { KIND_LABEL, KIND_ORDER, type CvVersion, type Entry, type Profile, type ProfilePrivate } from "@/lib/types";
 
 const dir = path.join(process.cwd(), "lib/pdf/fonts");
@@ -22,7 +22,9 @@ const MUTED = "#5F6368";
 
 const s = StyleSheet.create({
   page: { fontFamily: "Public Sans", fontSize: 9.5, color: "#202124", paddingTop: 40, paddingBottom: 48, paddingHorizontal: 46, lineHeight: 1.4 },
-  head: { borderBottomWidth: 3, borderBottomColor: YELLOW, paddingBottom: 12, marginBottom: 6 },
+  head: { borderBottomWidth: 3, borderBottomColor: YELLOW, paddingBottom: 12, marginBottom: 6, flexDirection: "row", alignItems: "flex-end" },
+  headText: { flex: 1 },
+  photo: { width: 66, height: 82, objectFit: "cover", borderRadius: 4, marginLeft: 16 },
   name: { fontFamily: "Bricolage", fontWeight: 700, fontSize: 22, color: BLUE, lineHeight: 1.2, marginBottom: 2 },
   headline: { fontSize: 11, fontWeight: 600, marginTop: 4 },
   contact: { color: MUTED, marginTop: 4 },
@@ -49,13 +51,20 @@ export interface CvInput {
 function CvDoc({ profile: p, entries, version, privateInfo: pi }: CvInput) {
   const url = siteUrl();
   const contact = [p.city, p.email_public, url.replace(/^https?:\/\//, "")].filter(Boolean).join("   |   ");
+  const photo = storageUrl(p.photo_jpg_path);
   return (
     <Document title={`CV ${p.full_name}${version ? ` (${version.name})` : ""}`} author={p.full_name} language="id">
       <Page size="A4" style={s.page}>
         <View style={s.head}>
-          <Text style={s.name}>{p.full_name}</Text>
-          <Text style={s.headline}>{p.headline}</Text>
-          <Text style={s.contact}>{contact}</Text>
+          <View style={s.headText}>
+            <Text style={s.name}>{p.full_name}</Text>
+            <Text style={s.headline}>{p.headline}</Text>
+            <Text style={s.contact}>{contact}</Text>
+          </View>
+          {photo && (
+            // eslint-disable-next-line jsx-a11y/alt-text
+            <Image src={photo} style={s.photo} />
+          )}
         </View>
         {pi && (
           <View style={s.privat}>

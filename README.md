@@ -36,12 +36,26 @@ Dikelola lewat panel `/admin` (masuk dengan email dan kata sandi di `/masuk`).
 - CV per tujuan (Lengkap, Guru, Penulis, Trainer) sebagai PDF; versi dengan data pribadi hanya dari panel.
 - Kode QR, pratinjau tautan WhatsApp, dan data terstruktur untuk mesin pencari.
 - Statistik: jumlah unduhan CV di panel; kunjungan halaman lewat Vercel Web Analytics (aktifkan di tab *Analytics* proyek Vercel).
+- Foto profil ikut tampil di PDF CV.
+- Pencarian di halaman Pencapaian dan Pembicara; tombol bagikan di setiap halaman entri.
 - Testimoni: tambahkan sebagai entri jenis *Testimoni* (judul = nama pemberi, uraian = isi), hanya dengan izin pemberinya.
 
 ## Mengubah data awal
 
 Edit `data/seed.json`, lalu `node scripts/seed-sql.mjs` untuk membuat ulang `supabase/seed.sql`.
 Setelah situs berjalan, semua perubahan dilakukan dari panel `/admin`.
+
+## Tautan CV khusus
+
+**Kelola > Tautan CV**: buat tautan rahasia ke satu versi CV untuk lembaga tertentu. Tautan memuat entri berlabel *dibagikan*,
+bisa memuat data pribadi, punya masa berlaku, mencatat berapa kali dibuka, dan bisa dicabut.
+
+## Email pemberitahuan undangan (opsional)
+
+1. Daftar gratis di resend.com memakai email pengelola, buat API key.
+2. Di Vercel > Settings > Environment Variables tambahkan `RESEND_API_KEY` dan `NOTIFY_EMAIL` (email yang sama), lalu Redeploy.
+
+Tanpa ini, undangan tetap tersimpan dan tampil di **Kelola > Undangan**.
 
 ## Lupa kata sandi
 
