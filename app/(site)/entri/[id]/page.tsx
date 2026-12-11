@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookCover } from "@/components/Blocks";
 import { getEntry } from "@/lib/data";
-import { formatRange, siteUrl } from "@/lib/format";
+import { formatRange } from "@/lib/format";
+import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
 import { KIND_LABEL } from "@/lib/types";
 
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EntryPage({ params }: Props) {
   const e = await getEntry((await params).id);
   if (!e) notFound();
+  const site = await requestOrigin();
   const facts: [string, string | null][] = [
     ["Waktu", formatRange(e) || null],
     [e.kind === "publikasi" ? "Penerbit" : "Lembaga", e.kind === "publikasi" ? e.publisher : e.institution],
@@ -74,13 +76,13 @@ export default async function EntryPage({ params }: Props) {
           <div style={{ display: "grid", gap: 10, marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--line)" }}>
             <a
               className="btn btn-blue btn-small"
-              href={`https://wa.me/?text=${encodeURIComponent(`${e.title}: ${siteUrl()}/entri/${e.id}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`${e.title}: ${site}/entri/${e.id}`)}`}
               target="_blank"
               rel="noopener"
             >
               Bagikan lewat WhatsApp
             </a>
-            <CopyLink url={`${siteUrl()}/entri/${e.id}`} />
+            <CopyLink url={`${site}/entri/${e.id}`} />
           </div>
           {(e.evidence_url || e.url) && (
             <div style={{ display: "grid", gap: 10, marginTop: 18 }}>

@@ -47,12 +47,14 @@ export interface CvInput {
   entries: Entry[];
   version?: CvVersion;
   privateInfo?: ProfilePrivate | null;
+  /** Alamat situs yang dicetak di kaki halaman; bawaan NEXT_PUBLIC_SITE_URL */
+  site?: string;
 }
 
 type PhotoData = { data: Buffer; format: "jpg" | "png" } | null;
 
-function CvDoc({ profile: p, entries, version, privateInfo: pi, photo }: CvInput & { photo: PhotoData }) {
-  const url = siteUrl();
+function CvDoc({ profile: p, entries, version, privateInfo: pi, photo, site }: CvInput & { photo: PhotoData }) {
+  const url = site ?? siteUrl();
   const contact = [p.city, p.email_public, url.replace(/^https?:\/\//, "")].filter(Boolean).join("   |   ");
   return (
     <Document title={`CV ${p.full_name}${version ? ` (${version.name})` : ""}`} author={p.full_name} language="id">

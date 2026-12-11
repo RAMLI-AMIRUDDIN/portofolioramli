@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/supabase/server";
 import { driveTrash } from "@/lib/drive";
-import type { EntryKind } from "@/lib/types";
+import { THEME_VALUES, type EntryKind } from "@/lib/types";
 
 async function admin() {
   const a = await requireAdmin();
@@ -185,7 +185,7 @@ export async function saveProfile(form: FormData) {
       email_public: str(form, "email_public"),
       links,
       sections,
-      theme: ["modern", "elegan", "akademik"].includes(str(form, "theme") ?? "") ? str(form, "theme") : "modern",
+      theme: (THEME_VALUES as string[]).includes(str(form, "theme") ?? "") ? str(form, "theme") : "modern",
     })
     .eq("id", 1);
   if (error) fail("/admin/profil", friendly(error.message));

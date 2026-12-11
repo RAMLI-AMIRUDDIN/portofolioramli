@@ -1,5 +1,6 @@
 import { filterForVersion, getCvVersions, getEntries, getProfile } from "@/lib/data";
 import { renderCvPdf } from "@/lib/pdf/cv";
+import { requestOrigin } from "@/lib/origin";
 import { hasSupabase, publicClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -16,7 +17,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ versi: string 
     // Hitung unduhan; kegagalan pencatatan tidak menghalangi unduhan
     await publicClient().from("cv_downloads").insert({ version_slug: version.slug }).then(() => null, () => null);
   }
-  const pdf = await renderCvPdf({ profile, entries: filterForVersion(all, version), version });
+  const pdf = await renderCvPdf({
+    site: await requestOrigin(), profile, entries: filterForVersion(all, version), version });
   const file = `CV ${profile.short_name} ${version.name}.pdf`.replace(/[^\w .-]/g, "");
   return new Response(new Uint8Array(pdf), {
     headers: {

@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/supabase/server";
-import { siteUrl } from "@/lib/format";
+import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { createShareLink, deleteShareLink, revokeShareLink } from "../actions";
@@ -27,7 +27,7 @@ export default async function TautanAdmin({ searchParams }: { searchParams: Prom
     supabase.from("cv_versions").select("slug,name").order("sort_order"),
   ]);
   const list = (links ?? []) as Link[];
-  const base = siteUrl();
+  const base = await requestOrigin();
   const now = Date.now();
 
   return (

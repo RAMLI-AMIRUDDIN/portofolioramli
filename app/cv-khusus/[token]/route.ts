@@ -1,5 +1,6 @@
 import { filterForVersion } from "@/lib/data";
 import { renderCvPdf } from "@/lib/pdf/cv";
+import { requestOrigin } from "@/lib/origin";
 import { hasSupabase, publicClient } from "@/lib/supabase/server";
 import type { CvVersion, Entry, Profile, ProfilePrivate } from "@/lib/types";
 
@@ -20,6 +21,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
   if (error || !data) return notFound();
   const d = data as { label: string; version: CvVersion | null; profile: Profile; private: ProfilePrivate | null; entries: Entry[] };
   const pdf = await renderCvPdf({
+    site: await requestOrigin(),
     profile: d.profile,
     entries: filterForVersion(d.entries, d.version ?? undefined),
     version: d.version ?? undefined,

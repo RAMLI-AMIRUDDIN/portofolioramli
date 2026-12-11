@@ -1,5 +1,6 @@
 import { filterForVersion } from "@/lib/data";
 import { renderCvPdf } from "@/lib/pdf/cv";
+import { requestOrigin } from "@/lib/origin";
 import { storageUrl } from "@/lib/format";
 import { requireAdmin } from "@/lib/supabase/server";
 import type { CvVersion, Entry, Profile, ProfilePrivate } from "@/lib/types";
@@ -23,6 +24,7 @@ export async function GET(req: Request) {
     (x, y) => Number(y.is_current) - Number(x.is_current) || (y.start_date ?? "").localeCompare(x.start_date ?? "")
   );
   const pdf = await renderCvPdf({
+    site: await requestOrigin(),
     profile: { ...(p as Profile), photo_url: storageUrl(p?.photo_path) },
     entries: filterForVersion(sorted, version),
     version,

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { getProfile } from "@/lib/data";
-import { siteUrl } from "@/lib/format";
+import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
 
 export const metadata: Metadata = { title: "Bagikan" };
 
 export default async function BagikanPage() {
   const p = await getProfile();
-  const url = siteUrl();
+  const url = await requestOrigin();
   const svg = await QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#174ea6", light: "#ffffff" } });
   const wa = `https://wa.me/?text=${encodeURIComponent(`Portofolio ${p.full_name}: ${url}`)}`;
   return (

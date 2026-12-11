@@ -18,6 +18,8 @@ export default async function OgImage() {
     modern: { bg: "#174EA6", ink: "#FFFFFF", accent: "#FBBC04" },
     elegan: { bg: "#111317", ink: "#ECEEF1", accent: "#FDD663" },
     akademik: { bg: "#FBFAF6", ink: "#1F1F1C", accent: "#188038" },
+    rumah: { bg: "#0954D9", ink: "#FFFFFF", accent: "#F7D63A" },
+    ruang: { bg: "#2A7EFB", ink: "#FFFFFF", accent: "#F7D63A" },
   }[p.theme ?? "modern"] ?? { bg: "#174EA6", ink: "#FFFFFF", accent: "#FBBC04" };
   return new ImageResponse(
     (

@@ -74,6 +74,9 @@ export function Highlights({ entries }: { entries: Entry[] }) {
               <img src={e.media[0].url} alt={e.media[0].caption ?? ""} loading="lazy" />
             </div>
           )}
+          <span className="hl-icon" aria-hidden="true">
+            {KIND_LABEL[e.kind].charAt(0)}
+          </span>
           <span className="kind">{KIND_LABEL[e.kind]}</span>
           <h3>{e.title}</h3>
           <span className="meta">

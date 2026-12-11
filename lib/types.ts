@@ -1,10 +1,14 @@
-export type ThemeName = "modern" | "elegan" | "akademik";
+export type ThemeName = "modern" | "elegan" | "akademik" | "rumah" | "ruang";
 
 export const THEMES: { value: ThemeName; name: string; description: string }[] = [
   { value: "modern", name: "Modern", description: "Terang dan bersih, biru dan kuning, sudut membulat." },
   { value: "elegan", name: "Elegan", description: "Latar gelap, aksen kuning, tegas dan berkelas." },
   { value: "akademik", name: "Akademik", description: "Nuansa kertas, huruf serif, hijau dan biru, tata letak rapi di tengah." },
+  { value: "rumah", name: "Rumah", description: "Terinspirasi Rumah Pendidikan: putih bersih, banner biru, kartu datar, huruf Inter." },
+  { value: "ruang", name: "Ruang", description: "Terinspirasi Ruang GTK: pita biru di atas, isi tersusun dalam panel putih." },
 ];
+
+export const THEME_VALUES = THEMES.map((t) => t.value);
 
 export type EntryKind =
   | "pendidikan"
