@@ -25,7 +25,7 @@ export default async function UndanganAdmin() {
   const list = (data ?? []) as Inv[];
   return (
     <>
-      <h1 style={{ fontSize: "2rem", marginBottom: 16 }}>Undangan narasumber</h1>
+      <h1 className="admin-title">Undangan narasumber</h1>
       {!list.length && <p className="muted">Belum ada undangan. Formulir ada di bagian bawah beranda.</p>}
       <ul className="list">
         {list.map((i) => (

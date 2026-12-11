@@ -19,6 +19,7 @@ export function SiteHeader({ name }: { name: string }) {
       <nav className="mobile-nav" aria-label="Menu">
         <NavLinks />
       </nav>
+      <span className="read-progress" aria-hidden="true" />
     </header>
   );
 }

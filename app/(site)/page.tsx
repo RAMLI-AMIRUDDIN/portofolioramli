@@ -182,11 +182,12 @@ export default async function Home() {
             {degrees && <p className="credentials">{degrees}</p>}
             <p className="lead">{p.headline}. {p.summary}</p>
             <p className="facts">
-              Menulis dan menyunting <strong>{stats.books} buku</strong>, mengisi <strong>{stats.talks} kegiatan</strong> sebagai
+              Menulis dan menyunting <strong><span data-count={stats.books}>{stats.books}</span> buku</strong>, mengisi{" "}
+              <strong><span data-count={stats.talks}>{stats.talks}</span> kegiatan</strong> sebagai
               pemateri dan narasumber
               {stats.years ? (
                 <>
-                  , dan mendidik selama <strong>{stats.years} tahun</strong>
+                  , dan mendidik selama <strong><span data-count={stats.years}>{stats.years}</span> tahun</strong>
                 </>
               ) : null}
               .

@@ -32,7 +32,7 @@ export default async function TautanAdmin({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <h1 style={{ fontSize: "2rem", marginBottom: 8 }}>Tautan CV khusus</h1>
+      <h1 className="admin-title">Tautan CV khusus</h1>
       <p className="muted" style={{ maxWidth: "64ch" }}>
         Buat tautan rahasia untuk mengirim CV ke lembaga tertentu, misalnya untuk lamaran atau administrasi. Tautan ini memuat entri
         berlabel “dibagikan”, bisa memuat data pribadi bila Anda pilih, berlaku sampai tanggal tertentu, dan bisa dicabut kapan saja.

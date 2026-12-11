@@ -35,7 +35,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script
+          // Aktifkan animasi hanya bila pengguna tidak memilih "kurangi gerakan"
+          dangerouslySetInnerHTML={{
+            __html: `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion-ready')}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         {children}
         <Analytics />

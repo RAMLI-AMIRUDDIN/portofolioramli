@@ -42,7 +42,7 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <h1 style={{ fontSize: "2rem", marginBottom: 16 }}>Profil</h1>
+      <h1 className="admin-title">Profil</h1>
       {tersimpan && <p className="notice">Tersimpan.</p>}
       {galat && <p className="notice error">{galat}</p>}
 

@@ -57,7 +57,9 @@ function refresh() {
 export async function saveEntry(form: FormData) {
   const supabase = await admin();
   const id = str(form, "id");
-  const back = `/admin/entri/${id ?? "baru"}`;
+  const kindIn = str(form, "kind") ?? "kegiatan";
+  const back = id ? `/admin/entri/${id}` : `/admin/entri/baru?jenis=${kindIn}`;
+  const addAnother = form.get("lanjut") === "tambah";
   const start = parseDate(str(form, "start"));
   const end = parseDate(str(form, "end"));
   if (!start || !end)
@@ -100,7 +102,23 @@ export async function saveEntry(form: FormData) {
   const { data, error } = await supabase.from("entries").insert(row).select("id").single();
   if (error || !data) fail(back, friendly(error?.message ?? "tidak diketahui"));
   refresh();
-  redirect(`/admin/entri/${data.id}?tersimpan=1`);
+  if (addAnother) redirect(`/admin/entri/baru?jenis=${row.kind}&tersimpan=1`);
+  redirect(`/admin/entri/${data.id}?tersimpan=1&baru=1`);
+}
+
+/** Tombol cepat di daftar entri: terbitkan/jadikan draf, sorotan ya/tidak. */
+export async function quickToggle(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "id")!;
+  const field = str(form, "field");
+  const value = str(form, "value");
+  if (field === "status" && (value === "published" || value === "draft")) {
+    await supabase.from("entries").update({ status: value }).eq("id", id);
+  } else if (field === "featured") {
+    await supabase.from("entries").update({ featured: value === "true" }).eq("id", id);
+  }
+  refresh();
+  revalidatePath("/admin");
 }
 
 export async function deleteEntry(form: FormData) {
