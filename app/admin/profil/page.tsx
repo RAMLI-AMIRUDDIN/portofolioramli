@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/supabase/server";
 import { storageUrl } from "@/lib/format";
-import type { CvVersion, Profile, ProfilePrivate } from "@/lib/types";
+import { THEMES, type CvVersion, type Profile, type ProfilePrivate } from "@/lib/types";
 import { deleteVersion, saveProfile, saveVersion } from "../actions";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { ChangePassword } from "@/components/admin/ChangePassword";
@@ -53,6 +53,24 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
       </div>
 
       <form action={saveProfile} className="form">
+        <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16, maxWidth: "none" }}>
+          <legend style={{ fontWeight: 600, padding: "0 6px" }}>Tema tampilan</legend>
+          <span className="hint">Pilih satu, lalu klik Simpan profil. Situs langsung berganti tampilan.</span>
+          <div className="theme-picker">
+            {THEMES.map((t) => (
+              <label key={t.value} className="theme-option">
+                <input type="radio" name="theme" value={t.value} defaultChecked={(profile.theme ?? "modern") === t.value} />
+                <span className={`theme-swatch sw-${t.value}`} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <strong>{t.name}</strong>
+                <span className="hint">{t.description}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <F id="full_name" label="Nama lengkap dan gelar" def={profile.full_name} />
         <div className="row">
           <F id="short_name" label="Nama singkat" def={profile.short_name} />

@@ -3,6 +3,8 @@ import "@fontsource/public-sans/400.css";
 import "@fontsource/public-sans/600.css";
 import "@fontsource/bricolage-grotesque/600.css";
 import "@fontsource/bricolage-grotesque/700.css";
+import "@fontsource/newsreader/600.css";
+import "@fontsource/newsreader/400-italic.css";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { getProfile } from "@/lib/data";

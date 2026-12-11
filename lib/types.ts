@@ -1,3 +1,11 @@
+export type ThemeName = "modern" | "elegan" | "akademik";
+
+export const THEMES: { value: ThemeName; name: string; description: string }[] = [
+  { value: "modern", name: "Modern", description: "Terang dan bersih, biru dan kuning, sudut membulat." },
+  { value: "elegan", name: "Elegan", description: "Latar gelap, aksen kuning, tegas dan berkelas." },
+  { value: "akademik", name: "Akademik", description: "Nuansa kertas, huruf serif, hijau dan biru, tata letak rapi di tengah." },
+];
+
 export type EntryKind =
   | "pendidikan"
   | "pengalaman"
@@ -67,6 +75,7 @@ export interface Profile {
   photo_url?: string | null;
   links: { label: string; url: string }[];
   sections: string[];
+  theme: ThemeName;
 }
 
 export interface ProfilePrivate {

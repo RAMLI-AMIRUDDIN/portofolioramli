@@ -133,6 +133,7 @@ export async function saveProfile(form: FormData) {
       email_public: str(form, "email_public"),
       links,
       sections,
+      theme: ["modern", "elegan", "akademik"].includes(str(form, "theme") ?? "") ? str(form, "theme") : "modern",
     })
     .eq("id", 1);
   if (error) throw new Error(error.message);

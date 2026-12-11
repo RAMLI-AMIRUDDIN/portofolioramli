@@ -60,7 +60,7 @@ function sortEntries(list: Entry[]) {
 
 export async function getProfile(): Promise<Profile> {
   if (!hasSupabase) {
-    return { ...seed.profile, photo_path: null, photo_url: null, sections: [] } as Profile;
+    return { ...seed.profile, photo_path: null, photo_url: null, sections: [], theme: (process.env.THEME_PREVIEW as Profile["theme"]) || "modern" } as Profile;
   }
   const { data, error } = await publicClient().from("profile").select("*").eq("id", 1).single();
   if (error || !data) throw new Error("Profil belum diisi di database.");
