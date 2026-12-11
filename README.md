@@ -21,7 +21,7 @@ Dikelola lewat panel `/admin` (masuk dengan email dan kata sandi di `/masuk`).
 ## Menyiapkan dari awal
 
 1. **Supabase:** buat proyek (region Singapore). Jalankan berurutan di SQL Editor:
-   `supabase/migrations/20261211000000_init.sql`, lalu `supabase/seed.sql`, lalu `private/data-pribadi.sql`.
+   semua file di `supabase/migrations/` sesuai urutan nama, lalu `supabase/seed.sql`, lalu `private/data-pribadi.sql`.
 2. **Akun pengelola:** di Supabase > Authentication > Users, klik *Add user* dengan email pribadi dan kata sandi, centang *Auto Confirm User*.
    Lalu jalankan: `insert into private.admins (user_id) select id from auth.users where email = 'EMAIL_ANDA';`
 3. **Tutup pendaftaran:** Authentication > Sign In / Providers > matikan *Allow new users to sign up*.
@@ -42,6 +42,22 @@ Dikelola lewat panel `/admin` (masuk dengan email dan kata sandi di `/masuk`).
 
 Edit `data/seed.json`, lalu `node scripts/seed-sql.mjs` untuk membuat ulang `supabase/seed.sql`.
 Setelah situs berjalan, semua perubahan dilakukan dari panel `/admin`.
+
+## Lupa kata sandi
+
+Buka Supabase > SQL Editor, jalankan (ganti kata sandinya):
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('KataSandiSementara-123', extensions.gen_salt('bf'))
+where email = 'conselor12.bk@gmail.com';
+```
+
+Lalu masuk di `/masuk` dengan kata sandi itu dan segera ganti lewat **Kelola > Kata sandi**.
+
+## Tema
+
+Pilih di **Kelola > Profil > Tema tampilan**: Modern, Elegan, atau Akademik. Seluruh halaman publik dan gambar pratinjau tautan ikut berganti.
 
 ## Pratinjau lokal
 

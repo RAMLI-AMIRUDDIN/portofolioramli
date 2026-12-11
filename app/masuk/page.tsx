@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./LoginForm";
-import { hasSupabase } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { hasSupabase, requireAdmin } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Masuk", robots: { index: false } };
 
 export default async function MasukPage({ searchParams }: { searchParams: Promise<{ galat?: string }> }) {
   const { galat } = await searchParams;
+  if (!galat && (await requireAdmin())) redirect("/admin");
   return (
     <main className="wrap" style={{ maxWidth: 460, padding: "72px 20px" }}>
       <h1 style={{ fontSize: "2rem" }}>Masuk ke panel kelola</h1>

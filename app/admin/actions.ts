@@ -15,13 +15,26 @@ const str = (f: FormData, k: string) => {
   return v === "" ? null : v;
 };
 
-/** "2019", "2019-03", atau "2019-03-16" → tanggal + ketelitian */
-function parseDate(v: string | null): { date: string | null; precision: "year" | "month" | "day" | null } {
+/** "2019", "2019-03", atau "2019-03-16" → tanggal + ketelitian; null bila format salah */
+function parseDate(v: string | null): { date: string | null; precision: "year" | "month" | "day" | null } | null {
   if (!v) return { date: null, precision: null };
   if (/^\d{4}$/.test(v)) return { date: `${v}-01-01`, precision: "year" };
-  if (/^\d{4}-\d{2}$/.test(v)) return { date: `${v}-01`, precision: "month" };
-  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return { date: v, precision: "day" };
-  throw new Error(`Format tanggal "${v}" tidak dikenali. Pakai tahun (2022), bulan (2022-05), atau tanggal (2022-05-21).`);
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) return { date: `${v}-01`, precision: "month" };
+  if (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) return { date: v, precision: "day" };
+  return null;
+}
+
+/** Kembali ke halaman form dengan pesan yang bisa dibaca, bukan halaman error. */
+function fail(path: string, message: string): never {
+  const sep = path.includes("?") ? "&" : "?";
+  redirect(`${path}${sep}galat=${encodeURIComponent(message)}`);
+}
+
+function friendly(msg: string) {
+  if (/check constraint.*end_date|entries_check/i.test(msg)) return "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.";
+  if (/slug.*unique|duplicate key/i.test(msg)) return "Alamat versi CV itu sudah dipakai. Pilih alamat lain.";
+  if (/cv_versions_slug_check/i.test(msg)) return "Alamat versi CV hanya boleh huruf kecil, angka, dan tanda hubung.";
+  return `Belum tersimpan: ${msg}`;
 }
 
 function refresh() {
@@ -31,8 +44,11 @@ function refresh() {
 export async function saveEntry(form: FormData) {
   const supabase = await admin();
   const id = str(form, "id");
+  const back = `/admin/entri/${id ?? "baru"}`;
   const start = parseDate(str(form, "start"));
   const end = parseDate(str(form, "end"));
+  if (!start || !end)
+    fail(back, "Format tanggal belum benar. Tulis tahun (2022), bulan (2022-05), atau tanggal lengkap (2022-05-21).");
   const row = {
     kind: str(form, "kind") as EntryKind,
     title: str(form, "title") ?? "",
@@ -56,15 +72,15 @@ export async function saveEntry(form: FormData) {
     status: str(form, "status") ?? "published",
     sort_order: Number(str(form, "sort_order") ?? 0) || 0,
   };
-  if (!row.title) throw new Error("Judul wajib diisi.");
+  if (!row.title) fail(back, "Judul wajib diisi.");
   if (id) {
     const { error } = await supabase.from("entries").update(row).eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) fail(back, friendly(error.message));
     refresh();
     redirect(`/admin/entri/${id}?tersimpan=1`);
   }
   const { data, error } = await supabase.from("entries").insert(row).select("id").single();
-  if (error) throw new Error(error.message);
+  if (error || !data) fail(back, friendly(error?.message ?? "tidak diketahui"));
   refresh();
   redirect(`/admin/entri/${data.id}?tersimpan=1`);
 }
@@ -77,7 +93,7 @@ export async function deleteEntry(form: FormData) {
   const paths = [...(media ?? []).map((m) => m.storage_path), entry?.cover_path].filter(Boolean) as string[];
   if (paths.length) await supabase.storage.from("media").remove(paths);
   const { error } = await supabase.from("entries").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  if (error) fail(`/admin/entri/${id}`, friendly(error.message));
   refresh();
   redirect("/admin?terhapus=1");
 }
@@ -136,7 +152,7 @@ export async function saveProfile(form: FormData) {
       theme: ["modern", "elegan", "akademik"].includes(str(form, "theme") ?? "") ? str(form, "theme") : "modern",
     })
     .eq("id", 1);
-  if (error) throw new Error(error.message);
+  if (error) fail("/admin/profil", friendly(error.message));
   const { error: e2 } = await supabase.from("profile_private").upsert({
     id: 1,
     phone: str(form, "phone"),
@@ -147,7 +163,7 @@ export async function saveProfile(form: FormData) {
     address_ktp: str(form, "address_ktp"),
     notes: str(form, "notes"),
   });
-  if (e2) throw new Error(e2.message);
+  if (e2) fail("/admin/profil", friendly(e2.message));
   refresh();
   redirect("/admin/profil?tersimpan=1");
 }
@@ -163,8 +179,9 @@ export async function saveVersion(form: FormData) {
     is_public: form.get("is_public") === "on",
     sort_order: Number(str(form, "sort_order") ?? 0) || 0,
   };
+  if (!row.slug || !row.name) fail("/admin/profil#versi", "Nama dan alamat versi CV wajib diisi.");
   const { error } = id ? await supabase.from("cv_versions").update(row).eq("id", id) : await supabase.from("cv_versions").insert(row);
-  if (error) throw new Error(error.message);
+  if (error) fail("/admin/profil#versi", friendly(error.message));
   refresh();
   redirect("/admin/profil?tersimpan=1#versi");
 }

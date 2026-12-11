@@ -27,8 +27,8 @@ function F({ id, label, def, type = "text", hint }: { id: string; label: string;
   );
 }
 
-export default async function ProfilAdmin({ searchParams }: { searchParams: Promise<{ tersimpan?: string }> }) {
-  const { tersimpan } = await searchParams;
+export default async function ProfilAdmin({ searchParams }: { searchParams: Promise<{ tersimpan?: string; galat?: string }> }) {
+  const { tersimpan, galat } = await searchParams;
   const { supabase } = (await requireAdmin())!;
   const [{ data: p }, { data: pv }, { data: versions }] = await Promise.all([
     supabase.from("profile").select("*").eq("id", 1).single(),
@@ -43,6 +43,7 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
     <>
       <h1 style={{ fontSize: "2rem", marginBottom: 16 }}>Profil</h1>
       {tersimpan && <p className="notice">Tersimpan.</p>}
+      {galat && <p className="notice error">{galat}</p>}
 
       <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
         {profile.photo_path && (

@@ -16,10 +16,10 @@ export default async function EditEntry({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tersimpan?: string; jenis?: string }>;
+  searchParams: Promise<{ tersimpan?: string; jenis?: string; galat?: string }>;
 }) {
   const { id } = await params;
-  const { tersimpan, jenis } = await searchParams;
+  const { tersimpan, jenis, galat } = await searchParams;
   const { supabase } = (await requireAdmin())!;
   const isNew = id === "baru";
   let e: Partial<Entry> = { kind: (jenis as Entry["kind"]) ?? "kegiatan", visibility: "publik", status: "published", tags: [], date_precision: "year" };
@@ -37,7 +37,14 @@ export default async function EditEntry({
         <Link href="/admin">Semua entri</Link>
       </p>
       <h1 style={{ fontSize: "1.9rem", margin: "8px 0 20px" }}>{isNew ? "Entri baru" : e.title}</h1>
-      {tersimpan && <p className="notice">Tersimpan. Perubahan sudah tampil di situs.</p>}
+      {tersimpan && (
+        <p className="notice">
+          {e.status === "published" && e.visibility === "publik"
+            ? "Tersimpan. Perubahan sudah tampil di situs."
+            : "Tersimpan. Entri ini belum tampil publik karena masih draf atau tidak berlabel publik."}
+        </p>
+      )}
+      {galat && <p className="notice error">{galat}</p>}
 
       <form action={saveEntry} className="form">
         {!isNew && <input type="hidden" name="id" value={e.id} />}
@@ -74,11 +81,11 @@ export default async function EditEntry({
         <div className="row">
           <div className="field">
             <label htmlFor="start">Mulai</label>
-            <input id="start" name="start" placeholder="2022 atau 2022-05 atau 2022-05-21" defaultValue={dateInput(e.start_date ?? null, e.date_precision!)} />
+            <input id="start" name="start" pattern="\d{4}(-\d{2}(-\d{2})?)?" title="Contoh: 2022, 2022-05, atau 2022-05-21" placeholder="2022 atau 2022-05 atau 2022-05-21" defaultValue={dateInput(e.start_date ?? null, e.date_precision!)} />
           </div>
           <div className="field">
             <label htmlFor="end">Selesai</label>
-            <input id="end" name="end" placeholder="kosongkan bila satu hari" defaultValue={dateInput(e.end_date ?? null, e.date_precision!)} />
+            <input id="end" name="end" pattern="\d{4}(-\d{2}(-\d{2})?)?" title="Contoh: 2022, 2022-05, atau 2022-05-21" placeholder="kosongkan bila satu hari" defaultValue={dateInput(e.end_date ?? null, e.date_precision!)} />
           </div>
         </div>
         <label className="check">
@@ -168,7 +175,7 @@ export default async function EditEntry({
         </div>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <button className="btn btn-blue">Simpan</button>
-          {!isNew && (
+          {!isNew && e.status === "published" && e.visibility === "publik" && e.kind !== "testimoni" && (
             <Link className="btn btn-ghost" href={`/entri/${e.id}`} target="_blank">
               Lihat di situs
             </Link>
