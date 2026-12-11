@@ -128,6 +128,17 @@ export const KIND_FORM: Record<EntryKind, KindForm> = {
     category: { label: "Kelompok", options: ["Perkantoran", "Pemrograman", "Kreatif", "Pedagogi", "Bahasa", "Lainnya"] },
     dates: "none",
   },
+  media: {
+    hint: "Liputan berita, video YouTube, podcast, wawancara",
+    title: "Judul liputan atau video",
+    titlePlaceholder: "Guru Makassar Kembangkan Aplikasi Layanan BK",
+    institution: "Media atau kanal",
+    institutionPlaceholder: "Tribun Timur, YouTube Disdik Makassar",
+    category: { label: "Jenis", options: ["Video", "Berita", "Podcast", "Siaran TV/radio", "Wawancara", "Lainnya"] },
+    dates: "single",
+    description: { label: "Ringkasan (boleh dikosongkan)" },
+    url: "Tautan video atau berita",
+  },
   testimoni: {
     hint: "Kesan dari rekan atau peserta",
     title: "Nama pemberi testimoni",

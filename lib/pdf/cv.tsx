@@ -7,6 +7,7 @@ import { driveGet, driveIdOf } from "@/lib/drive";
 import {
   KIND_LABEL,
   KIND_ORDER,
+  NON_CV_KINDS,
   type CvStyle,
   type CvVersion,
   type Entry,
@@ -80,7 +81,7 @@ type DocProps = CvInput & { photo: PhotoData; url: string; pal: Palette };
 
 /* ===== Bantuan bersama ===== */
 function sectionsOf(entries: Entry[], skip: EntryKind[] = []) {
-  return KIND_ORDER.filter((k) => k !== "testimoni" && !skip.includes(k))
+  return KIND_ORDER.filter((k) => !NON_CV_KINDS.includes(k) && !skip.includes(k))
     .map((k) => ({ kind: k, label: KIND_LABEL[k], list: entries.filter((e) => e.kind === k) }))
     .filter((s) => s.list.length);
 }

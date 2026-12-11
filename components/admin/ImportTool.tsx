@@ -53,8 +53,29 @@ export function ImportTool({ existing, action }: { existing: string[]; action: (
 
   const readFile = async (f: File | undefined) => {
     if (!f) return;
-    if (/\.xlsx?$/i.test(f.name)) {
-      alertBox("Berkas Excel belum bisa dibaca langsung. Buka di Excel, pilih sel tabelnya, salin (Ctrl+C), lalu tempel di kotak ini.");
+    alertBox(null);
+    if (/\.xls$/i.test(f.name)) {
+      alertBox("Format .xls lama belum didukung. Simpan ulang sebagai .xlsx di Excel, atau salin sel tabelnya lalu tempel di kotak ini.");
+      return;
+    }
+    if (/\.xlsx$/i.test(f.name)) {
+      try {
+        // Dimuat hanya saat dibutuhkan agar halaman tetap ringan
+        const { readSheet } = await import("read-excel-file/browser");
+        const rows = await readSheet(f);
+        const cell = (v: unknown) =>
+          v instanceof Date ? v.toISOString().slice(0, 10) : v === null || v === undefined ? "" : String(v).replace(/[\t\r\n]+/g, " ").trim();
+        const tsv = rows
+          .map((r) => r.map(cell))
+          .filter((r) => r.some(Boolean))
+          .map((r) => r.join("\t"))
+          .join("\n");
+        setText(tsv);
+        setItems(null);
+        alertBox(`Lembar pertama “${f.name}” terbaca: ${Math.max(0, tsv.split("\n").length - 1)} baris data. Periksa, lalu klik Lihat pratinjau.`);
+      } catch {
+        alertBox("Berkas Excel tidak bisa dibaca. Pastikan formatnya .xlsx, atau salin sel tabelnya lalu tempel di kotak ini.");
+      }
       return;
     }
     setText(await f.text());
@@ -97,7 +118,7 @@ export function ImportTool({ existing, action }: { existing: string[]; action: (
             </select>
           </div>
           <div className="field">
-            <label htmlFor="imp-file">Atau pilih berkas CSV/TXT</label>
+            <label htmlFor="imp-file">Atau pilih berkas Excel (.xlsx), CSV, atau TXT</label>
             <input id="imp-file" ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/csv,text/plain,.xls,.xlsx" onChange={(e) => readFile(e.target.files?.[0])} />
           </div>
         </div>

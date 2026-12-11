@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { NavLinks } from "./NavLinks";
+import { ThemeToggle } from "./ThemeToggle";
 
-export function SiteHeader({ name }: { name: string }) {
+export function SiteHeader({ name, media = false, darkToggle = false }: { name: string; media?: boolean; darkToggle?: boolean }) {
   return (
     <header className="site-header">
       <div className="wrap">
@@ -10,14 +11,21 @@ export function SiteHeader({ name }: { name: string }) {
           {name}
         </Link>
         <nav className="nav" aria-label="Menu utama">
-          <NavLinks />
+          <NavLinks media={media} />
         </nav>
+        {darkToggle && <ThemeToggle />}
+        <Link href="/cari" className="icon-btn" aria-label="Cari" title="Cari">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </Link>
         <Link href="/cv" className="btn btn-primary btn-small">
           Unduh CV
         </Link>
       </div>
       <nav className="mobile-nav" aria-label="Menu">
-        <NavLinks />
+        <NavLinks media={media} />
       </nav>
       <span className="read-progress" aria-hidden="true" />
     </header>

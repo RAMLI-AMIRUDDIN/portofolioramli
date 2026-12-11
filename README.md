@@ -25,8 +25,7 @@ Dikelola lewat panel `/admin` (masuk dengan email dan kata sandi di `/masuk`).
 2. **Akun pengelola:** di Supabase > Authentication > Users, klik *Add user* dengan email pribadi dan kata sandi, centang *Auto Confirm User*.
    Lalu jalankan: `insert into private.admins (user_id) select id from auth.users where email = 'EMAIL_ANDA';`
 3. **Tutup pendaftaran:** Authentication > Sign In / Providers > matikan *Allow new users to sign up*.
-4. **Alamat login:** Authentication > URL Configuration > *Site URL* = alamat Vercel Anda, dan tambahkan
-   `https://ALAMAT-ANDA/auth/callback` ke *Redirect URLs*.
+4. **Alamat login:** Authentication > URL Configuration > *Site URL* = alamat Vercel Anda. Login memakai email + kata sandi.
 5. **Vercel:** impor repo ini, isi variabel dari `.env.example`, lalu deploy.
 
 ## Fitur
@@ -71,7 +70,9 @@ Lalu masuk di `/masuk` dengan kata sandi itu dan segera ganti lewat **Kelola > K
 
 ## Tema
 
-Pilih di **Kelola > Profil > Tema tampilan**: Modern, Elegan, atau Akademik. Seluruh halaman publik dan gambar pratinjau tautan ikut berganti.
+Pilih di **Kelola > Profil > Tema tampilan**: Modern, Elegan, Akademik, Rumah, atau Ruang. Seluruh halaman publik, gambar pratinjau tautan,
+dan warna PDF CV ikut berganti. Tema Modern dan Akademik punya versi gelap: otomatis mengikuti perangkat, atau dipilih pengunjung
+lewat tombol mode warna di kepala halaman.
 
 ## Pratinjau lokal
 
@@ -81,6 +82,16 @@ npm run dev
 ```
 
 Tanpa `.env.local`, situs memakai `data/seed.json` sehingga tampilan bisa dicoba; panel admin dan formulir aktif setelah Supabase disetel.
+
+## Pengujian
+
+```bash
+npm run test:unit                  # tes unit pengurai impor (lib/import.ts)
+npm run build && npm start         # lalu di terminal lain:
+npm run test:asap                  # uji asap halaman utama, HP/desktop, dan PDF CV tiap gaya
+```
+
+Keduanya juga berjalan otomatis di GitHub Actions (`.github/workflows/uji.yml`) setiap push ke `main`.
 
 ## Penyimpanan Google Drive (foto dan cadangan)
 

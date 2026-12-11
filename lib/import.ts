@@ -35,6 +35,7 @@ const KIND_WORDS: [RegExp, EntryKind][] = [
   [/sertifika/i, "sertifikasi"],
   [/penghargaan|prestasi|juara|lomba/i, "penghargaan"],
   [/praktik baik|best practice/i, "praktik_baik"],
+  [/liputan|berita|wawancara|podcast|siaran|media massa/i, "media"],
   [/karya digital|aplikasi|media pembelajaran|video|digital/i, "karya_digital"],
   [/keahlian|keterampilan|kemampuan|skill/i, "keahlian"],
   [/testimoni/i, "testimoni"],

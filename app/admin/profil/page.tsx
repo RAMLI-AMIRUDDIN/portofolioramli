@@ -14,6 +14,7 @@ const SECTIONS: [string, string][] = [
   ["pembicara", "Pembicara"],
   ["praktik_baik", "Praktik baik"],
   ["karya_digital", "Karya digital"],
+  ["media", "Media dan liputan"],
   ["sertifikasi", "Sertifikasi dan keahlian"],
   ["testimoni", "Testimoni"],
   ["undangan", "Formulir undangan"],

@@ -10,11 +10,12 @@ const LINKS = [
   { href: "/cv", label: "Riwayat hidup" },
 ];
 
-export function NavLinks() {
+export function NavLinks({ media = false }: { media?: boolean }) {
   const path = usePathname();
+  const links = media ? [...LINKS.slice(0, 4), { href: "/media", label: "Media" }, ...LINKS.slice(4)] : LINKS;
   return (
     <>
-      {LINKS.map((l) => (
+      {links.map((l) => (
         <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined}>
           {l.label}
         </Link>

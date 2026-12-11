@@ -30,12 +30,17 @@ type Inv = { created_at: string; status: string };
 
 export default async function Statistik() {
   const { supabase } = (await requireAdmin())!;
-  const [{ data: dl }, { data: links }, { data: inv }, { data: versions }] = await Promise.all([
+  const [{ data: dl }, { data: links }, { data: inv }, { data: versions }, { data: tlinks }, { data: tents }] = await Promise.all([
     supabase.from("cv_downloads").select("version_slug, style, created_at").order("created_at", { ascending: false }).limit(20000),
     supabase.from("share_links").select("id, label, view_count, last_viewed_at, revoked, expires_at").order("view_count", { ascending: false }),
     supabase.from("invitations").select("created_at, status"),
     supabase.from("cv_versions").select("slug, name").order("sort_order"),
+    supabase.from("testimonial_links").select("id, label, used_count, max_uses").order("used_count", { ascending: false }),
+    supabase.from("entries").select("status, tags").eq("kind", "testimoni"),
   ]);
+  const tl = (tlinks ?? []) as { id: string; label: string; used_count: number; max_uses: number }[];
+  const ts = (tents ?? []) as { status: string; tags: string[] }[];
+  const tsPublic = ts.filter((t) => t.tags?.includes("kiriman-publik"));
   const downloads = (dl ?? []) as Dl[];
   const shares = (links ?? []) as Sl[];
   const invites = (inv ?? []) as Inv[];
@@ -119,6 +124,21 @@ export default async function Statistik() {
           </p>
         </section>
       </div>
+
+      <section className="form-card" aria-labelledby="h-ts" style={{ marginTop: 20 }}>
+        <h2 id="h-ts" className="form-card-title">
+          Testimoni lewat tautan
+        </h2>
+        <p className="muted" style={{ marginBottom: 4 }}>
+          {tsPublic.length} kiriman: {tsPublic.filter((t) => t.status === "published").length} sudah tampil,{" "}
+          {tsPublic.filter((t) => t.status === "draft").length} menunggu atau disembunyikan. <Link href="/admin/testimoni">Kelola testimoni</Link>
+        </p>
+        <BarList
+          rows={tl.slice(0, 8).map((l) => ({ label: l.label, value: l.used_count, note: `dari ${l.max_uses}` }))}
+          unit="kiriman"
+          empty="Belum ada kiriman lewat tautan testimoni."
+        />
+      </section>
 
       <section className="form-card" aria-labelledby="h-tautan" style={{ marginTop: 20 }}>
         <h2 id="h-tautan" className="form-card-title">

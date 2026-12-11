@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { filterForVersion, getCvVersions, getEntries, getProfile } from "@/lib/data";
 import { formatRange } from "@/lib/format";
-import { CV_STYLES, KIND_LABEL, KIND_ORDER, parseCvStyle } from "@/lib/types";
+import { CV_STYLES, KIND_LABEL, KIND_ORDER, NON_CV_KINDS, parseCvStyle } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Riwayat hidup" };
 
@@ -55,7 +55,7 @@ export default async function CvPage({ searchParams }: Props) {
           {[p.headline, p.city, p.email_public].filter(Boolean).join(" | ")}
         </p>
         <p>{p.summary}</p>
-        {KIND_ORDER.filter((k) => k !== "testimoni").map((k) => {
+        {KIND_ORDER.filter((k) => !NON_CV_KINDS.includes(k)).map((k) => {
           const list = entries.filter((e) => e.kind === k);
           if (!list.length) return null;
           if (k === "keahlian")

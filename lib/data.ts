@@ -2,7 +2,7 @@ import "server-only";
 import seed from "@/data/seed.json";
 import { hasSupabase, publicClient } from "./supabase/server";
 import { storageUrl } from "./format";
-import type { CvVersion, Entry, EntryKind, Profile } from "./types";
+import { NON_CV_KINDS, type CvVersion, type Entry, type EntryKind, type Profile } from "./types";
 
 /*
  * Lapisan data. Bila Supabase belum disetel (mis. saat pratinjau lokal),
@@ -106,7 +106,7 @@ export async function getCvVersions(): Promise<CvVersion[]> {
 export function filterForVersion(entries: Entry[], v: CvVersion | undefined): Entry[] {
   if (!v) return entries;
   return entries.filter((e) => {
-    if (e.kind === "testimoni") return false;
+    if (NON_CV_KINDS.includes(e.kind)) return false;
     const kindOk = !v.kinds?.length || v.kinds.includes(e.kind);
     const tagOk = !v.tags?.length || e.tags.some((t) => v.tags.includes(t));
     return kindOk && tagOk;

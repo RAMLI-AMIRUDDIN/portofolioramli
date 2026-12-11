@@ -7,6 +7,8 @@ import { evidenceHref, formatRange } from "@/lib/format";
 import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
 import { Gallery } from "@/components/Gallery";
+import { YouTube } from "@/components/YouTube";
+import { youtubeId, youtubeStart } from "@/lib/embed";
 import { KIND_LABEL } from "@/lib/types";
 
 type Props = { params: Promise<{ id: string }> };
@@ -48,6 +50,14 @@ export default async function EntryPage({ params }: Props) {
               <BookCover e={e} i={0} />
             </div>
           )}
+          {(() => {
+            const yt = youtubeId(e.url);
+            return yt ? (
+              <div className="detail-video">
+                <YouTube id={yt} title={e.title} start={youtubeStart(e.url)} />
+              </div>
+            ) : null;
+          })()}
           {e.description && e.description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
           {e.media && e.media.length > 0 && (
             <Gallery

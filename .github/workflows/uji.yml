@@ -1,0 +1,43 @@
+# Uji otomatis setiap push ke main dan setiap pull request:
+# tes unit pengurai impor, build produksi, lalu uji asap halaman utama dan PDF CV
+# memakai data contoh (data/seed.json), tanpa menyentuh database asli.
+name: Uji otomatis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: uji-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tes unit
+        run: npm run test:unit
+      - name: Build
+        run: npm run build
+      - name: Pasang Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Uji asap
+        run: |
+          PORT=3000 npm start > server.log 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null http://localhost:3000 && break; sleep 1; done
+          npm run test:asap
+      - name: Log server bila gagal
+        if: failure()
+        run: tail -100 server.log || true

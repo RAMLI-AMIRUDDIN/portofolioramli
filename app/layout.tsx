@@ -41,6 +41,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" suppressHydrationWarning>
       <head>
         <script
+          // Terapkan pilihan mode warna pengunjung sebelum halaman tampil (tanpa kedip)
+          dangerouslySetInnerHTML={{
+            __html: `try{var m=localStorage.getItem('mode-warna');if(m==='terang')document.documentElement.dataset.theme='light';else if(m==='gelap')document.documentElement.dataset.theme='dark'}catch(e){}`,
+          }}
+        />
+        <script
           // Aktifkan animasi hanya bila pengguna tidak memilih "kurangi gerakan"
           dangerouslySetInnerHTML={{
             __html: `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion-ready')}catch(e){}`,
