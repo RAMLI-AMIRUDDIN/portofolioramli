@@ -1,0 +1,188 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAdmin, sessionClient } from "@/lib/supabase/server";
+import type { EntryKind } from "@/lib/types";
+
+async function admin() {
+  const a = await requireAdmin();
+  if (!a) throw new Error("Hanya pengelola yang boleh melakukan ini.");
+  return a.supabase;
+}
+
+const str = (f: FormData, k: string) => {
+  const v = String(f.get(k) ?? "").trim();
+  return v === "" ? null : v;
+};
+
+/** "2019", "2019-03", atau "2019-03-16" → tanggal + ketelitian */
+function parseDate(v: string | null): { date: string | null; precision: "year" | "month" | "day" | null } {
+  if (!v) return { date: null, precision: null };
+  if (/^\d{4}$/.test(v)) return { date: `${v}-01-01`, precision: "year" };
+  if (/^\d{4}-\d{2}$/.test(v)) return { date: `${v}-01`, precision: "month" };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return { date: v, precision: "day" };
+  throw new Error(`Format tanggal "${v}" tidak dikenali. Pakai tahun (2022), bulan (2022-05), atau tanggal (2022-05-21).`);
+}
+
+function refresh() {
+  revalidatePath("/", "layout");
+}
+
+export async function saveEntry(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "id");
+  const start = parseDate(str(form, "start"));
+  const end = parseDate(str(form, "end"));
+  const row = {
+    kind: str(form, "kind") as EntryKind,
+    title: str(form, "title") ?? "",
+    institution: str(form, "institution"),
+    location: str(form, "location"),
+    category: str(form, "category"),
+    level: str(form, "level"),
+    start_date: start.date,
+    end_date: end.date,
+    date_precision: start.precision ?? end.precision ?? "year",
+    is_current: form.get("is_current") === "on",
+    description: str(form, "description"),
+    publisher: str(form, "publisher"),
+    isbn: str(form, "isbn"),
+    pub_status: str(form, "kind") === "publikasi" ? (str(form, "pub_status") ?? "terbit") : null,
+    url: str(form, "url"),
+    evidence_url: str(form, "evidence_url"),
+    tags: (str(form, "tags") ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
+    featured: form.get("featured") === "on",
+    visibility: str(form, "visibility") ?? "publik",
+    status: str(form, "status") ?? "published",
+    sort_order: Number(str(form, "sort_order") ?? 0) || 0,
+  };
+  if (!row.title) throw new Error("Judul wajib diisi.");
+  if (id) {
+    const { error } = await supabase.from("entries").update(row).eq("id", id);
+    if (error) throw new Error(error.message);
+    refresh();
+    redirect(`/admin/entri/${id}?tersimpan=1`);
+  }
+  const { data, error } = await supabase.from("entries").insert(row).select("id").single();
+  if (error) throw new Error(error.message);
+  refresh();
+  redirect(`/admin/entri/${data.id}?tersimpan=1`);
+}
+
+export async function deleteEntry(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "id")!;
+  const { data: media } = await supabase.from("media").select("storage_path").eq("entry_id", id);
+  const { data: entry } = await supabase.from("entries").select("cover_path").eq("id", id).single();
+  const paths = [...(media ?? []).map((m) => m.storage_path), entry?.cover_path].filter(Boolean) as string[];
+  if (paths.length) await supabase.storage.from("media").remove(paths);
+  const { error } = await supabase.from("entries").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  refresh();
+  redirect("/admin?terhapus=1");
+}
+
+export async function deleteMedia(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "media_id")!;
+  const { data } = await supabase.from("media").select("storage_path, entry_id").eq("id", id).single();
+  if (data) {
+    await supabase.storage.from("media").remove([data.storage_path]);
+    await supabase.from("media").delete().eq("id", id);
+    refresh();
+    revalidatePath(`/admin/entri/${data.entry_id}`);
+  }
+}
+
+export async function updateMedia(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "media_id")!;
+  await supabase
+    .from("media")
+    .update({ caption: str(form, "caption"), drive_url: str(form, "drive_url"), sort_order: Number(str(form, "sort_order") ?? 0) || 0 })
+    .eq("id", id);
+  refresh();
+}
+
+export async function removeCover(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "id")!;
+  const { data } = await supabase.from("entries").select("cover_path").eq("id", id).single();
+  if (data?.cover_path) await supabase.storage.from("media").remove([data.cover_path]);
+  await supabase.from("entries").update({ cover_path: null }).eq("id", id);
+  refresh();
+  revalidatePath(`/admin/entri/${id}`);
+}
+
+export async function saveProfile(form: FormData) {
+  const supabase = await admin();
+  const links = (str(form, "links") ?? "")
+    .split("\n")
+    .map((l) => l.split("|").map((x) => x.trim()))
+    .filter(([label, url]) => label && url && /^https?:\/\//.test(url))
+    .map(([label, url]) => ({ label, url }));
+  const sections = form.getAll("sections").map(String);
+  const { error } = await supabase
+    .from("profile")
+    .update({
+      full_name: str(form, "full_name") ?? "",
+      short_name: str(form, "short_name") ?? "",
+      headline: str(form, "headline") ?? "",
+      summary: str(form, "summary") ?? "",
+      city: str(form, "city") ?? "",
+      email_public: str(form, "email_public"),
+      links,
+      sections,
+    })
+    .eq("id", 1);
+  if (error) throw new Error(error.message);
+  const { error: e2 } = await supabase.from("profile_private").upsert({
+    id: 1,
+    phone: str(form, "phone"),
+    email_other: str(form, "email_other"),
+    birth_place: str(form, "birth_place"),
+    birth_date: str(form, "birth_date"),
+    address_domicile: str(form, "address_domicile"),
+    address_ktp: str(form, "address_ktp"),
+    notes: str(form, "notes"),
+  });
+  if (e2) throw new Error(e2.message);
+  refresh();
+  redirect("/admin/profil?tersimpan=1");
+}
+
+export async function saveVersion(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "id");
+  const row = {
+    slug: (str(form, "slug") ?? "").toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
+    name: str(form, "name") ?? "",
+    description: str(form, "description"),
+    tags: (str(form, "tags") ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
+    is_public: form.get("is_public") === "on",
+    sort_order: Number(str(form, "sort_order") ?? 0) || 0,
+  };
+  const { error } = id ? await supabase.from("cv_versions").update(row).eq("id", id) : await supabase.from("cv_versions").insert(row);
+  if (error) throw new Error(error.message);
+  refresh();
+  redirect("/admin/profil?tersimpan=1#versi");
+}
+
+export async function deleteVersion(form: FormData) {
+  const supabase = await admin();
+  await supabase.from("cv_versions").delete().eq("id", str(form, "id")!);
+  refresh();
+  redirect("/admin/profil#versi");
+}
+
+export async function setInvitationStatus(form: FormData) {
+  const supabase = await admin();
+  await supabase.from("invitations").update({ status: str(form, "status") }).eq("id", str(form, "id")!);
+  revalidatePath("/admin/undangan");
+}
+
+export async function signOut() {
+  const supabase = await sessionClient();
+  await supabase.auth.signOut();
+  redirect("/masuk");
+}

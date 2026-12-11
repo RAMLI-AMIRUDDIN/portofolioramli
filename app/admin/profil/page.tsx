@@ -1,0 +1,137 @@
+import { requireAdmin } from "@/lib/supabase/server";
+import { storageUrl } from "@/lib/format";
+import type { CvVersion, Profile, ProfilePrivate } from "@/lib/types";
+import { deleteVersion, saveProfile, saveVersion } from "../actions";
+import { PhotoUploader } from "@/components/admin/PhotoUploader";
+
+const SECTIONS: [string, string][] = [
+  ["sorotan", "Sorotan"],
+  ["garis_waktu", "Perjalanan (garis waktu)"],
+  ["buku", "Buku"],
+  ["pembicara", "Pembicara"],
+  ["praktik_baik", "Praktik baik"],
+  ["karya_digital", "Karya digital"],
+  ["sertifikasi", "Sertifikasi dan keahlian"],
+  ["undangan", "Formulir undangan"],
+];
+
+function F({ id, label, def, type = "text", hint }: { id: string; label: string; def?: string | null; type?: string; hint?: string }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} name={id} type={type} defaultValue={def ?? ""} />
+      {hint && <span className="hint">{hint}</span>}
+    </div>
+  );
+}
+
+export default async function ProfilAdmin({ searchParams }: { searchParams: Promise<{ tersimpan?: string }> }) {
+  const { tersimpan } = await searchParams;
+  const { supabase } = (await requireAdmin())!;
+  const [{ data: p }, { data: pv }, { data: versions }] = await Promise.all([
+    supabase.from("profile").select("*").eq("id", 1).single(),
+    supabase.from("profile_private").select("*").eq("id", 1).maybeSingle(),
+    supabase.from("cv_versions").select("*").order("sort_order"),
+  ]);
+  const profile = p as Profile;
+  const priv = (pv ?? {}) as Partial<ProfilePrivate>;
+  const active = profile.sections ?? [];
+
+  return (
+    <>
+      <h1 style={{ fontSize: "2rem", marginBottom: 16 }}>Profil</h1>
+      {tersimpan && <p className="notice">Tersimpan.</p>}
+
+      <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
+        {profile.photo_path && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={storageUrl(profile.photo_path) ?? ""} alt="Foto profil" style={{ width: 96, height: 96, objectFit: "cover", borderRadius: "50%" }} />
+        )}
+        <PhotoUploader mode="profile" />
+      </div>
+
+      <form action={saveProfile} className="form">
+        <F id="full_name" label="Nama lengkap dan gelar" def={profile.full_name} />
+        <div className="row">
+          <F id="short_name" label="Nama singkat" def={profile.short_name} />
+          <F id="city" label="Kota" def={profile.city} />
+        </div>
+        <F id="headline" label="Peran dalam satu baris" def={profile.headline} />
+        <div className="field">
+          <label htmlFor="summary">Ringkasan diri</label>
+          <textarea id="summary" name="summary" defaultValue={profile.summary} />
+        </div>
+        <F id="email_public" label="Email yang tampil publik" type="email" def={profile.email_public} />
+        <div className="field">
+          <label htmlFor="links">Tautan luar</label>
+          <textarea
+            id="links"
+            name="links"
+            defaultValue={(profile.links ?? []).map((l) => `${l.label} | ${l.url}`).join("\n")}
+            placeholder={"Google Scholar | https://scholar.google.com/...\nYouTube | https://youtube.com/..."}
+          />
+          <span className="hint">Satu tautan per baris: nama | alamat.</span>
+        </div>
+
+        <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16 }}>
+          <legend style={{ fontWeight: 600, padding: "0 6px" }}>Bagian di beranda</legend>
+          <span className="hint">Centang bagian yang tampil. Urutan mengikuti daftar ini.</span>
+          {SECTIONS.map(([k, label]) => (
+            <label key={k} className="check">
+              <input type="checkbox" name="sections" value={k} defaultChecked={!active.length || active.includes(k)} /> {label}
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16, background: "var(--yellow-soft)" }}>
+          <legend style={{ fontWeight: 600, padding: "0 6px" }}>Data pribadi</legend>
+          <span className="hint">Tidak pernah tampil di situs. Hanya ikut di CV unduhan dari panel ini.</span>
+          <div className="row">
+            <F id="phone" label="Telepon/WhatsApp" def={priv.phone} />
+            <F id="email_other" label="Email lain" def={priv.email_other} />
+          </div>
+          <div className="row">
+            <F id="birth_place" label="Tempat lahir" def={priv.birth_place} />
+            <F id="birth_date" label="Tanggal lahir" type="date" def={priv.birth_date} />
+          </div>
+          <F id="address_domicile" label="Alamat domisili" def={priv.address_domicile} />
+          <F id="address_ktp" label="Alamat KTP" def={priv.address_ktp} />
+          <div className="field">
+            <label htmlFor="notes">Catatan</label>
+            <textarea id="notes" name="notes" defaultValue={priv.notes ?? ""} />
+          </div>
+        </fieldset>
+        <div>
+          <button className="btn btn-blue">Simpan profil</button>
+        </div>
+      </form>
+
+      <section className="section" id="versi">
+        <h2 style={{ fontSize: "1.5rem", marginBottom: 8 }}>Versi CV</h2>
+        <p className="muted">Setiap versi memuat entri yang tag-nya cocok. Kosongkan tag untuk memuat semuanya.</p>
+        {[...((versions ?? []) as CvVersion[]), null].map((v) => (
+          <form key={v?.id ?? "baru"} action={saveVersion} className="form" style={{ borderTop: "1px solid var(--line)", paddingTop: 16, marginTop: 16, maxWidth: "none" }}>
+            {v && <input type="hidden" name="id" value={v.id} />}
+            <div className="row" style={{ gridTemplateColumns: "1fr 1fr 1fr 90px" }}>
+              <F id="name" label={v ? "Nama" : "Nama versi baru"} def={v?.name} />
+              <F id="slug" label="Alamat (huruf kecil)" def={v?.slug} />
+              <F id="tags" label="Tag" def={v?.tags.join(", ")} />
+              <F id="sort_order" label="Urutan" type="number" def={String(v?.sort_order ?? 0)} />
+            </div>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <label className="check">
+                <input type="checkbox" name="is_public" defaultChecked={v?.is_public ?? true} /> Bisa diunduh publik
+              </label>
+              <button className="btn btn-ghost btn-small">{v ? "Simpan" : "Tambah versi"}</button>
+              {v && (
+                <button formAction={deleteVersion} className="btn btn-ghost btn-small">
+                  Hapus
+                </button>
+              )}
+            </div>
+          </form>
+        ))}
+      </section>
+    </>
+  );
+}

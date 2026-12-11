@@ -1,0 +1,91 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BookCover } from "@/components/Blocks";
+import { getEntry } from "@/lib/data";
+import { formatRange } from "@/lib/format";
+import { KIND_LABEL } from "@/lib/types";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const e = await getEntry((await params).id);
+  if (!e) return {};
+  return {
+    title: e.title,
+    description: e.description?.slice(0, 200) ?? `${KIND_LABEL[e.kind]}: ${e.title}`,
+    openGraph: e.media?.[0]?.url ? { images: [{ url: e.media[0].url }] } : undefined,
+  };
+}
+
+export default async function EntryPage({ params }: Props) {
+  const e = await getEntry((await params).id);
+  if (!e) notFound();
+  const facts: [string, string | null][] = [
+    ["Waktu", formatRange(e) || null],
+    [e.kind === "publikasi" ? "Penerbit" : "Lembaga", e.kind === "publikasi" ? e.publisher : e.institution],
+    ["Kategori", e.category],
+    ["Tingkat", e.level],
+    ["ISBN", e.isbn],
+    ["Status", e.pub_status === "proses" ? "Dalam proses terbit" : null],
+  ];
+  return (
+    <div className="wrap">
+      <header className="page-head">
+        <p style={{ margin: 0 }}>
+          <Link href="/pencapaian">Pencapaian</Link> / {KIND_LABEL[e.kind]}
+        </p>
+        <h1 style={{ marginTop: 10 }}>{e.title}</h1>
+      </header>
+      <div className="detail">
+        <div>
+          {e.kind === "publikasi" && (
+            <div style={{ maxWidth: 220, marginBottom: 20 }}>
+              <BookCover e={e} i={0} />
+            </div>
+          )}
+          {e.description && e.description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+          {e.media && e.media.length > 0 && (
+            <div className="gallery">
+              {e.media.map((m) => (
+                <figure key={m.id}>
+                  <a href={m.url} target="_blank" rel="noopener">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.url} alt={m.caption ?? ""} loading="lazy" width={m.width ?? undefined} height={m.height ?? undefined} />
+                  </a>
+                  {m.caption && <figcaption>{m.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
+        <aside className="facts-box">
+          <dl>
+            {facts
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+          </dl>
+          {(e.evidence_url || e.url) && (
+            <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
+              {e.evidence_url && (
+                <a className="evidence" href={e.evidence_url} target="_blank" rel="noopener">
+                  Lihat bukti
+                </a>
+              )}
+              {e.url && (
+                <a className="evidence" href={e.url} target="_blank" rel="noopener">
+                  Kunjungi tautan
+                </a>
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

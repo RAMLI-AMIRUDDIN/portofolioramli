@@ -1,0 +1,118 @@
+export type EntryKind =
+  | "pendidikan"
+  | "pengalaman"
+  | "organisasi"
+  | "pembicara"
+  | "publikasi"
+  | "sertifikasi"
+  | "penghargaan"
+  | "kegiatan"
+  | "praktik_baik"
+  | "karya_digital"
+  | "keahlian";
+
+export type Visibility = "publik" | "dibagikan" | "privat";
+export type PubState = "draft" | "published";
+export type DatePrecision = "year" | "month" | "day";
+
+export interface Media {
+  id: string;
+  entry_id: string;
+  storage_path: string;
+  drive_url: string | null;
+  caption: string | null;
+  width: number | null;
+  height: number | null;
+  sort_order: number;
+  url?: string;
+}
+
+export interface Entry {
+  id: string;
+  kind: EntryKind;
+  title: string;
+  institution: string | null;
+  location: string | null;
+  category: string | null;
+  level: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  date_precision: DatePrecision;
+  is_current: boolean;
+  description: string | null;
+  publisher: string | null;
+  isbn: string | null;
+  pub_status: "terbit" | "proses" | null;
+  url: string | null;
+  evidence_url: string | null;
+  cover_path: string | null;
+  tags: string[];
+  featured: boolean;
+  visibility: Visibility;
+  status: PubState;
+  sort_order: number;
+  media?: Media[];
+  cover_url?: string | null;
+}
+
+export interface Profile {
+  full_name: string;
+  short_name: string;
+  headline: string;
+  summary: string;
+  city: string;
+  email_public: string | null;
+  photo_path: string | null;
+  photo_url?: string | null;
+  links: { label: string; url: string }[];
+  sections: string[];
+}
+
+export interface ProfilePrivate {
+  phone: string | null;
+  email_other: string | null;
+  birth_place: string | null;
+  birth_date: string | null;
+  address_domicile: string | null;
+  address_ktp: string | null;
+  notes: string | null;
+}
+
+export interface CvVersion {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  tags: string[];
+  kinds: EntryKind[];
+  is_public: boolean;
+  sort_order: number;
+}
+
+export const KIND_LABEL: Record<EntryKind, string> = {
+  pendidikan: "Pendidikan",
+  pengalaman: "Pengalaman",
+  organisasi: "Organisasi",
+  pembicara: "Pembicara dan narasumber",
+  publikasi: "Karya tulis",
+  sertifikasi: "Sertifikasi",
+  penghargaan: "Penghargaan",
+  kegiatan: "Kegiatan",
+  praktik_baik: "Praktik baik",
+  karya_digital: "Karya digital",
+  keahlian: "Keahlian",
+};
+
+export const KIND_ORDER: EntryKind[] = [
+  "pengalaman",
+  "pendidikan",
+  "penghargaan",
+  "publikasi",
+  "pembicara",
+  "praktik_baik",
+  "karya_digital",
+  "kegiatan",
+  "sertifikasi",
+  "organisasi",
+  "keahlian",
+];

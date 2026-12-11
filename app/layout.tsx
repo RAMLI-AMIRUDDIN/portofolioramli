@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource/public-sans/400.css";
+import "@fontsource/public-sans/600.css";
+import "@fontsource/bricolage-grotesque/600.css";
+import "@fontsource/bricolage-grotesque/700.css";
+import "./globals.css";
+import { getProfile } from "@/lib/data";
+import { siteUrl } from "@/lib/format";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const p = await getProfile();
+  const title = `${p.full_name}`;
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: title, template: `%s | ${p.short_name}` },
+    description: `${p.headline}. ${p.summary}`.slice(0, 300),
+    openGraph: { type: "profile", locale: "id_ID", title, description: p.headline, siteName: `Portofolio ${p.short_name}` },
+    twitter: { card: "summary_large_image" },
+  };
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f9fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#18191b" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id">
+      <body>{children}</body>
+    </html>
+  );
+}
