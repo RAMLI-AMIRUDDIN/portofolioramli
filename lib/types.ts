@@ -9,7 +9,8 @@ export type EntryKind =
   | "kegiatan"
   | "praktik_baik"
   | "karya_digital"
-  | "keahlian";
+  | "keahlian"
+  | "testimoni";
 
 export type Visibility = "publik" | "dibagikan" | "privat";
 export type PubState = "draft" | "published";
@@ -101,6 +102,7 @@ export const KIND_LABEL: Record<EntryKind, string> = {
   praktik_baik: "Praktik baik",
   karya_digital: "Karya digital",
   keahlian: "Keahlian",
+  testimoni: "Testimoni",
 };
 
 export const KIND_ORDER: EntryKind[] = [
@@ -115,4 +117,8 @@ export const KIND_ORDER: EntryKind[] = [
   "sertifikasi",
   "organisasi",
   "keahlian",
+  "testimoni",
 ];
+
+/** Jenis yang tidak ikut ke CV maupun garis waktu. */
+export const NON_CV_KINDS: EntryKind[] = ["testimoni"];

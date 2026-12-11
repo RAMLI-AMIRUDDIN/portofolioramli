@@ -249,6 +249,23 @@ a.tl-item:hover { border-color: var(--blue); }
 .doc h2:first-of-type { margin-top: 24px; }
 .cv-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
 
+.proof { display: inline-block; margin-left: 8px; font-size: 0.75rem; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 1px 8px; border-radius: 999px; vertical-align: 1px; }
+.ext-links { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.ext-links a { font-weight: 600; text-decoration: none; }
+.ext-links a:hover { text-decoration: underline; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.quote { margin: 0; padding: 22px 22px 18px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--yellow); border-radius: var(--radius-m); display: flex; flex-direction: column; gap: 14px; }
+.quote blockquote { margin: 0; font-size: 1.02rem; }
+.quote figcaption { display: grid; font-size: 0.93rem; }
+.quote figcaption span { color: var(--muted); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px 16px; }
+.stat b { display: block; font: 700 1.5rem/1.1 var(--font-display); }
+.stat span { color: var(--muted); font-size: 0.88rem; }
+.admin-nav { display: flex; gap: 4px; overflow-x: auto; }
+.admin-nav a { color: var(--muted); text-decoration: none; padding: 8px 10px; border-radius: 999px; font-size: 0.93rem; white-space: nowrap; }
+.admin-nav a:hover { color: var(--blue); background: var(--blue-soft); }
+
 /* ===== Cetak ===== */
 @media print {
   .site-header, .site-footer, .fab, .cv-tools, .no-print { display: none !important; }

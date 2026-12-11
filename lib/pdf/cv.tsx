@@ -73,7 +73,7 @@ function CvDoc({ profile: p, entries, version, privateInfo: pi }: CvInput) {
         )}
         <Text style={s.summary}>{p.summary}</Text>
 
-        {KIND_ORDER.map((k) => {
+        {KIND_ORDER.filter((k) => k !== "testimoni").map((k) => {
           const list = entries.filter((e) => e.kind === k);
           if (!list.length) return null;
           return (

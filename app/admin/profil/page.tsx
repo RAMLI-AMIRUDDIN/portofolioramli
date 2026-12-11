@@ -13,6 +13,7 @@ const SECTIONS: [string, string][] = [
   ["praktik_baik", "Praktik baik"],
   ["karya_digital", "Karya digital"],
   ["sertifikasi", "Sertifikasi dan keahlian"],
+  ["testimoni", "Testimoni"],
   ["undangan", "Formulir undangan"],
 ];
 

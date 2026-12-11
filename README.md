@@ -29,6 +29,15 @@ Dikelola lewat panel `/admin` (masuk dengan email dan kata sandi di `/masuk`).
    `https://ALAMAT-ANDA/auth/callback` ke *Redirect URLs*.
 5. **Vercel:** impor repo ini, isi variabel dari `.env.example`, lalu deploy.
 
+## Fitur
+
+- Beranda: profil, sorotan, garis waktu, rak buku, narasumber, praktik baik, karya digital, sertifikasi, testimoni, formulir undangan.
+- Entri dengan tautan bukti (Drive) diberi tanda **Berbukti**.
+- CV per tujuan (Lengkap, Guru, Penulis, Trainer) sebagai PDF; versi dengan data pribadi hanya dari panel.
+- Kode QR, pratinjau tautan WhatsApp, dan data terstruktur untuk mesin pencari.
+- Statistik: jumlah unduhan CV di panel; kunjungan halaman lewat Vercel Web Analytics (aktifkan di tab *Analytics* proyek Vercel).
+- Testimoni: tambahkan sebagai entri jenis *Testimoni* (judul = nama pemberi, uraian = isi), hanya dengan izin pemberinya.
+
 ## Mengubah data awal
 
 Edit `data/seed.json`, lalu `node scripts/seed-sql.mjs` untuk membuat ulang `supabase/seed.sql`.

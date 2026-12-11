@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <span className="brand-mark" aria-hidden="true" />
             Kelola
           </Link>
-          <nav className="nav" aria-label="Menu kelola" style={{ display: "flex" }}>
+          <nav className="admin-nav" aria-label="Menu kelola">
             <Link href="/admin/profil">Profil</Link>
             <Link href="/admin/profil#kata-sandi">Kata sandi</Link>
             <Link href="/admin/undangan">Undangan</Link>

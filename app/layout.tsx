@@ -4,6 +4,7 @@ import "@fontsource/public-sans/600.css";
 import "@fontsource/bricolage-grotesque/600.css";
 import "@fontsource/bricolage-grotesque/700.css";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { getProfile } from "@/lib/data";
 import { siteUrl } from "@/lib/format";
 
@@ -32,7 +33,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

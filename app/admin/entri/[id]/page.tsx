@@ -65,7 +65,7 @@ export default async function EditEntry({
         <div className="field">
           <label htmlFor="title">Judul</label>
           <input id="title" name="title" required defaultValue={e.title ?? ""} />
-          <span className="hint">Untuk pembicara: judul materi. Untuk pengalaman: jabatan.</span>
+          <span className="hint">Untuk pembicara: judul materi. Untuk pengalaman: jabatan. Untuk testimoni: nama pemberi testimoni.</span>
         </div>
         <div className="field">
           <label htmlFor="institution">Lembaga atau acara</label>
@@ -102,7 +102,7 @@ export default async function EditEntry({
         <div className="field">
           <label htmlFor="description">Uraian</label>
           <textarea id="description" name="description" defaultValue={e.description ?? ""} />
-          <span className="hint">Untuk praktik baik atau karya digital: tulis masalah, solusi, dan dampaknya.</span>
+          <span className="hint">Untuk praktik baik atau karya digital: tulis masalah, solusi, dan dampaknya. Untuk testimoni: isi kutipannya, dan pastikan pemberinya sudah mengizinkan.</span>
         </div>
         <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16 }}>
           <legend style={{ fontWeight: 600, padding: "0 6px" }}>Khusus karya tulis</legend>

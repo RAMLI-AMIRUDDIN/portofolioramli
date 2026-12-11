@@ -5,7 +5,7 @@ import { getEntries } from "@/lib/data";
 export const metadata: Metadata = { title: "Pencapaian" };
 
 export default async function PencapaianPage() {
-  const all = (await getEntries()).filter((e) => e.kind !== "keahlian");
+  const all = (await getEntries()).filter((e) => e.kind !== "keahlian" && e.kind !== "testimoni");
   return (
     <div className="wrap">
       <header className="page-head">

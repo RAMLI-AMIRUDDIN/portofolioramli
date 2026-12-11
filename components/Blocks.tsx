@@ -43,6 +43,7 @@ export function Timeline({ entries }: { entries: Entry[] }) {
                   <h3>{e.title}</h3>
                   <div className="meta">
                     {[subline(e), formatRange(e)].filter(Boolean).join(", ")}
+                    {e.evidence_url && <span className="proof">Berbukti</span>}
                   </div>
                 </div>
                 {e.media && e.media.length > 0 && (
@@ -75,7 +76,10 @@ export function Highlights({ entries }: { entries: Entry[] }) {
           )}
           <span className="kind">{KIND_LABEL[e.kind]}</span>
           <h3>{e.title}</h3>
-          <span className="meta">{[subline(e), formatRange(e)].filter(Boolean).join(", ")}</span>
+          <span className="meta">
+            {[subline(e), formatRange(e)].filter(Boolean).join(", ")}
+            {e.evidence_url && <span className="proof">Berbukti</span>}
+          </span>
         </Maybe>
       ))}
     </div>
@@ -131,6 +135,37 @@ export function SimpleList({ entries }: { entries: Entry[] }) {
             <strong>{entryHref(e) ? <Link href={entryHref(e)!}>{e.title}</Link> : e.title}</strong>
             <span>{[subline(e), e.level && `Tingkat ${e.level}`].filter(Boolean).join(", ")}</span>
           </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Testimonials({ entries }: { entries: Entry[] }) {
+  return (
+    <div className="quotes">
+      {entries.map((e) => (
+        <figure key={e.id} className="quote">
+          <blockquote>{e.description}</blockquote>
+          <figcaption>
+            <strong>{e.title}</strong>
+            {e.institution && <span>{e.institution}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+export function ProfileLinks({ links }: { links: { label: string; url: string }[] }) {
+  if (!links?.length) return null;
+  return (
+    <ul className="ext-links">
+      {links.map((l) => (
+        <li key={l.url}>
+          <a href={l.url} target="_blank" rel="noopener me">
+            {l.label}
+          </a>
         </li>
       ))}
     </ul>

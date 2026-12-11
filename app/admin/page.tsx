@@ -3,16 +3,21 @@ import { requireAdmin } from "@/lib/supabase/server";
 import { formatRange } from "@/lib/format";
 import { KIND_LABEL, KIND_ORDER, type Entry } from "@/lib/types";
 
-export default async function AdminHome({ searchParams }: { searchParams: Promise<{ jenis?: string; terhapus?: string }> }) {
-  const { jenis, terhapus } = await searchParams;
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ jenis?: string; terhapus?: string; status?: string }> }) {
+  const { jenis, terhapus, status } = await searchParams;
   const { supabase } = (await requireAdmin())!;
-  const [{ data: entries }, { count: newInv }, { data: versions }] = await Promise.all([
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [{ data: entries }, { count: newInv }, { data: versions }, { count: dlTotal }, { data: dlRecent }] = await Promise.all([
     supabase.from("entries").select("*").order("start_date", { ascending: false, nullsFirst: true }),
     supabase.from("invitations").select("id", { count: "exact", head: true }).eq("status", "baru"),
     supabase.from("cv_versions").select("slug,name").order("sort_order"),
+    supabase.from("cv_downloads").select("id", { count: "exact", head: true }),
+    supabase.from("cv_downloads").select("version_slug").gte("created_at", since),
   ]);
+  const perVersion = new Map<string, number>();
+  for (const d of dlRecent ?? []) perVersion.set(d.version_slug, (perVersion.get(d.version_slug) ?? 0) + 1);
   const all = (entries ?? []) as Entry[];
-  const shown = jenis ? all.filter((e) => e.kind === jenis) : all;
+  const shown = all.filter((e) => (!jenis || e.kind === jenis) && (!status || e.status === status));
 
   return (
     <>
@@ -24,6 +29,29 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <Link href="/admin/entri/baru" className="btn btn-primary">
           Tambah entri
         </Link>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat">
+          <b>{all.filter((e) => e.status === "published" && e.visibility === "publik").length}</b>
+          <span>entri tampil publik</span>
+        </div>
+        <Link className="stat" href="/admin?status=draft" style={{ textDecoration: "none", color: "inherit" }}>
+          <b>{all.filter((e) => e.status === "draft").length}</b>
+          <span>draf belum terbit, ketuk untuk melihat</span>
+        </Link>
+        <div className="stat">
+          <b>{dlTotal ?? 0}</b>
+          <span>unduhan CV sejak awal</span>
+        </div>
+        <div className="stat">
+          <b>{dlRecent?.length ?? 0}</b>
+          <span>
+            unduhan 30 hari terakhir
+            {perVersion.size > 0 &&
+              `: ${[...perVersion.entries()].map(([k, n]) => `${(versions ?? []).find((v) => v.slug === k)?.name ?? k} ${n}`).join(", ")}`}
+          </span>
+        </div>
       </div>
 
       {terhapus && <p className="notice">Entri dihapus.</p>}

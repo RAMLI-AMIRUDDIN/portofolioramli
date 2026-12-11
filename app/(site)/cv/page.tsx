@@ -39,7 +39,7 @@ export default async function CvPage({ searchParams }: Props) {
           {[p.headline, p.city, p.email_public].filter(Boolean).join(" | ")}
         </p>
         <p>{p.summary}</p>
-        {KIND_ORDER.map((k) => {
+        {KIND_ORDER.filter((k) => k !== "testimoni").map((k) => {
           const list = entries.filter((e) => e.kind === k);
           if (!list.length) return null;
           if (k === "keahlian")

@@ -106,6 +106,7 @@ export async function getCvVersions(): Promise<CvVersion[]> {
 export function filterForVersion(entries: Entry[], v: CvVersion | undefined): Entry[] {
   if (!v) return entries;
   return entries.filter((e) => {
+    if (e.kind === "testimoni") return false;
     const kindOk = !v.kinds?.length || v.kinds.includes(e.kind);
     const tagOk = !v.tags?.length || e.tags.some((t) => v.tags.includes(t));
     return kindOk && tagOk;

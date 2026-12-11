@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Highlights, Shelf, SimpleList, Timeline } from "@/components/Blocks";
+import { Highlights, ProfileLinks, Shelf, SimpleList, Testimonials, Timeline } from "@/components/Blocks";
 import { InviteForm } from "@/components/InviteForm";
 import { countSummary, getEntries, getProfile } from "@/lib/data";
+import { siteUrl } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 
-const DEFAULT_SECTIONS = ["sorotan", "garis_waktu", "buku", "pembicara", "praktik_baik", "karya_digital", "sertifikasi", "undangan"];
+const DEFAULT_SECTIONS = ["sorotan", "garis_waktu", "buku", "pembicara", "praktik_baik", "karya_digital", "sertifikasi", "testimoni", "undangan"];
 
 function splitName(full: string) {
   const i = full.indexOf(",");
@@ -16,12 +17,12 @@ export default async function Home() {
   const { name, degrees } = splitName(p.full_name);
   const stats = countSummary(all);
   const sections = p.sections?.length ? p.sections : DEFAULT_SECTIONS;
-  const featured = all.filter((e) => e.featured).slice(0, 6);
+  const featured = all.filter((e) => e.featured && e.kind !== "testimoni").slice(0, 6);
   const books = all.filter((e) => e.kind === "publikasi" && (e.category === "Buku" || e.category === "Editor"));
   const talks = all.filter((e) => e.kind === "pembicara").slice(0, 4);
   const milestones = all.filter(
     (e) =>
-      e.featured ||
+      (e.featured && e.kind !== "testimoni") ||
       e.kind === "penghargaan" ||
       (e.kind === "pengalaman" && e.start_date) ||
       (e.kind === "pendidikan" && e.tags.length > 0)
@@ -29,6 +30,7 @@ export default async function Home() {
   const practice = all.filter((e) => e.kind === "praktik_baik").slice(0, 6);
   const digital = all.filter((e) => e.kind === "karya_digital").slice(0, 6);
   const certs = all.filter((e) => e.kind === "sertifikasi");
+  const quotes = all.filter((e) => e.kind === "testimoni" && e.description);
   const skills = all.filter((e) => e.kind === "keahlian");
 
   const blocks: Record<string, React.ReactNode> = {
@@ -125,6 +127,16 @@ export default async function Home() {
         </div>
       </section>
     ),
+    testimoni: quotes.length > 0 && (
+      <section className="section" key="testimoni" aria-labelledby="h-testimoni">
+        <div className="wrap">
+          <div className="section-head">
+            <h2 id="h-testimoni">Kata mereka</h2>
+          </div>
+          <Testimonials entries={quotes} />
+        </div>
+      </section>
+    ),
     undangan: (
       <section className="section" key="undangan" id="undang" aria-labelledby="h-undang">
         <div className="wrap invite">
@@ -143,8 +155,26 @@ export default async function Home() {
     ),
   };
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name,
+    honorificSuffix: degrees || undefined,
+    jobTitle: p.headline,
+    description: p.summary,
+    url: siteUrl(),
+    image: p.photo_url ?? undefined,
+    email: p.email_public ? `mailto:${p.email_public}` : undefined,
+    address: p.city ? { "@type": "PostalAddress", addressRegion: p.city, addressCountry: "ID" } : undefined,
+    sameAs: p.links?.map((l) => l.url),
+    alumniOf: all
+      .filter((e) => e.kind === "pendidikan" && e.tags.length > 0 && e.institution)
+      .map((e) => ({ "@type": "CollegeOrUniversity", name: e.institution })),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <section className="hero">
         <div className="wrap">
           <div>
@@ -169,6 +199,7 @@ export default async function Home() {
                 Lihat pencapaian
               </Link>
             </div>
+            <ProfileLinks links={p.links} />
           </div>
           <div className="portrait">
             {p.photo_url ? (
