@@ -2,7 +2,7 @@
 
 Situs portofolio pribadi: profil, riwayat, pencapaian dengan foto, rak buku, daftar kegiatan narasumber,
 CV per tujuan yang bisa diunduh sebagai PDF, kode QR untuk berbagi, dan formulir undangan narasumber.
-Dikelola lewat panel `/admin` (masuk dengan tautan email, tanpa kata sandi).
+Dikelola lewat panel `/admin` (masuk dengan email dan kata sandi di `/masuk`).
 
 **Teknologi:** Next.js 15, Supabase (database, login, penyimpanan foto), Vercel (hosting).
 
@@ -22,7 +22,7 @@ Dikelola lewat panel `/admin` (masuk dengan tautan email, tanpa kata sandi).
 
 1. **Supabase:** buat proyek (region Singapore). Jalankan berurutan di SQL Editor:
    `supabase/migrations/20261211000000_init.sql`, lalu `supabase/seed.sql`, lalu `private/data-pribadi.sql`.
-2. **Akun pengelola:** di Supabase > Authentication > Users, klik *Add user* dengan email pribadi Anda.
+2. **Akun pengelola:** di Supabase > Authentication > Users, klik *Add user* dengan email pribadi dan kata sandi, centang *Auto Confirm User*.
    Lalu jalankan: `insert into private.admins (user_id) select id from auth.users where email = 'EMAIL_ANDA';`
 3. **Tutup pendaftaran:** Authentication > Sign In / Providers > matikan *Allow new users to sign up*.
 4. **Alamat login:** Authentication > URL Configuration > *Site URL* = alamat Vercel Anda, dan tambahkan

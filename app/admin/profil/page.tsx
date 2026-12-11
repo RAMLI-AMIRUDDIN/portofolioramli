@@ -3,6 +3,7 @@ import { storageUrl } from "@/lib/format";
 import type { CvVersion, Profile, ProfilePrivate } from "@/lib/types";
 import { deleteVersion, saveProfile, saveVersion } from "../actions";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
+import { ChangePassword } from "@/components/admin/ChangePassword";
 
 const SECTIONS: [string, string][] = [
   ["sorotan", "Sorotan"],
@@ -105,6 +106,11 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
           <button className="btn btn-blue">Simpan profil</button>
         </div>
       </form>
+
+      <section className="section" id="kata-sandi">
+        <h2 style={{ fontSize: "1.5rem", marginBottom: 12 }}>Kata sandi</h2>
+        <ChangePassword />
+      </section>
 
       <section className="section" id="versi">
         <h2 style={{ fontSize: "1.5rem", marginBottom: 8 }}>Versi CV</h2>

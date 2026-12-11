@@ -20,6 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
           <nav className="nav" aria-label="Menu kelola" style={{ display: "flex" }}>
             <Link href="/admin/profil">Profil</Link>
+            <Link href="/admin/profil#kata-sandi">Kata sandi</Link>
             <Link href="/admin/undangan">Undangan</Link>
             <Link href="/" target="_blank">
               Lihat situs

@@ -10,9 +10,9 @@ export default async function MasukPage({ searchParams }: { searchParams: Promis
     <main className="wrap" style={{ maxWidth: 460, padding: "72px 20px" }}>
       <h1 style={{ fontSize: "2rem" }}>Masuk ke panel kelola</h1>
       <p className="muted" style={{ marginTop: 10 }}>
-        Masukkan email Anda. Tautan masuk akan dikirim ke email tersebut, tanpa kata sandi.
+        Masuk dengan email dan kata sandi pengelola.
       </p>
-      {galat && <p className="notice error">Tautan masuk tidak berlaku lagi atau akun ini bukan pengelola. Minta tautan baru.</p>}
+      {galat && <p className="notice error">Sesi berakhir atau akun ini bukan pengelola. Silakan masuk lagi.</p>}
       {hasSupabase ? <LoginForm /> : <p className="notice">Panel kelola aktif setelah database tersambung.</p>}
     </main>
   );
