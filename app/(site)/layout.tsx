@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         media={all.some((e) => e.kind === "media")}
         galeri={all.some((e) => e.media?.length)} darkToggle={theme === "modern" || theme === "akademik"} />
       <main id="isi">{children}</main>
-      <SiteFooter name={p.full_name} email={p.email_public} />
+      <SiteFooter name={p.full_name} email={p.email_public} links={p.links ?? []} />
       <Motion />
     </div>
   );

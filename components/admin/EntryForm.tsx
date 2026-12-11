@@ -161,6 +161,12 @@ export function EntryForm({
           </div>
         )}
 
+        {cfg.number && (
+          <div className="field">
+            <label htmlFor="doc_number">{cfg.number}</label>
+            <input id="doc_number" name="doc_number" defaultValue={entry.doc_number ?? ""} maxLength={80} placeholder="IDS000001234 atau EC00202312345" />
+          </div>
+        )}
         {cfg.publication && (
           <div className="row">
             <div className="field">

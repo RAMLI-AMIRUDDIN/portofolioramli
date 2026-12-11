@@ -3,8 +3,8 @@ import { useMemo, useState } from "react";
 import { Timeline } from "./Blocks";
 import { KIND_LABEL, KIND_ORDER, type Entry } from "@/lib/types";
 
-export function FilterableList({ entries, mode }: { entries: Entry[]; mode: "kind" | "year" }) {
-  const [active, setActive] = useState<string>("semua");
+export function FilterableList({ entries, mode, initial = "semua" }: { entries: Entry[]; mode: "kind" | "year"; initial?: string }) {
+  const [active, setActive] = useState<string>(initial);
   const [q, setQ] = useState("");
 
   const options = useMemo(() => {

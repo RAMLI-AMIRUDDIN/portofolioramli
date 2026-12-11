@@ -12,7 +12,7 @@ type Row = Pick<Entry, "kind" | "status" | "is_current" | "start_date" | "descri
 export type GapKey = "berlangsung" | "foto" | "sampul" | "bukti" | "cerita";
 
 const PHOTO_KINDS: EntryKind[] = ["pembicara", "kegiatan", "penghargaan", "praktik_baik", "karya_digital"];
-const EVIDENCE_KINDS: EntryKind[] = ["pembicara", "penghargaan", "sertifikasi"];
+const EVIDENCE_KINDS: EntryKind[] = ["pembicara", "penghargaan", "sertifikasi", "paten"];
 const STORY_KINDS: EntryKind[] = ["pembicara", "kegiatan", "penghargaan", "praktik_baik", "karya_digital", "publikasi"];
 
 const isBook = (e: Row) => e.kind === "publikasi" && (e.category === "Buku" || e.category === "Editor");

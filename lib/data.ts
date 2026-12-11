@@ -36,6 +36,7 @@ function seedEntries(): Entry[] {
     description: (e.description as string) ?? null,
     publisher: (e.publisher as string) ?? null,
     isbn: (e.isbn as string) ?? null,
+    doc_number: (e.doc_number as string) ?? null,
     pub_status: e.kind === "publikasi" ? (((e.pub_status as string) ?? "terbit") as Entry["pub_status"]) : null,
     url: null,
     evidence_url: null,

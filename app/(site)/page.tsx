@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { Highlights, ProfileLinks, Shelf, SimpleList, Testimonials, Timeline } from "@/components/Blocks";
+import { Highlights, ProfileLinks, Shelf, SimpleList, Testimonials, Timeline, PatentList } from "@/components/Blocks";
 import { InviteForm } from "@/components/InviteForm";
 import { MediaList } from "@/components/MediaList";
+import { AutoSlider } from "@/components/AutoSlider";
 import { Gallery } from "@/components/Gallery";
 import { collectPhotos } from "@/lib/gallery";
 import { countSummary, getEntries, getProfile } from "@/lib/data";
 import { absoluteUrl, siteUrl } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 
-const DEFAULT_SECTIONS = ["sorotan", "garis_waktu", "buku", "pembicara", "praktik_baik", "karya_digital", "galeri", "media", "sertifikasi", "testimoni", "undangan"];
+const DEFAULT_SECTIONS = ["sorotan", "garis_waktu", "buku", "paten", "pembicara", "praktik_baik", "karya_digital", "galeri", "media", "sertifikasi", "testimoni", "undangan"];
 
 function splitName(full: string) {
   const i = full.indexOf(",");
@@ -37,6 +38,7 @@ export default async function Home() {
   const skills = all.filter((e) => e.kind === "keahlian");
   const media = all.filter((e) => e.kind === "media").slice(0, 3);
   const photos = collectPhotos(all);
+  const patents = all.filter((e) => e.kind === "paten");
 
   const blocks: Record<string, React.ReactNode> = {
     sorotan: featured.length > 0 && (
@@ -74,7 +76,22 @@ export default async function Home() {
               Semua {books.length} buku
             </Link>
           </div>
-          <Shelf books={books} />
+          <AutoSlider label="Buku">
+            <Shelf books={books} />
+          </AutoSlider>
+        </div>
+      </section>
+    ),
+    paten: patents.length > 0 && (
+      <section className="section" key="paten" aria-labelledby="h-paten">
+        <div className="wrap">
+          <div className="section-head">
+            <h2 id="h-paten">Paten dan HKI</h2>
+            <Link className="see-all" href="/pencapaian?jenis=paten">
+              Semua {patents.length}
+            </Link>
+          </div>
+          <PatentList entries={patents.slice(0, 6)} />
         </div>
       </section>
     ),

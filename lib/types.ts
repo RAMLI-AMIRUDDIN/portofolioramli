@@ -36,6 +36,7 @@ export type EntryKind =
   | "praktik_baik"
   | "karya_digital"
   | "keahlian"
+  | "paten"
   | "media"
   | "testimoni";
 
@@ -70,6 +71,8 @@ export interface Entry {
   description: string | null;
   publisher: string | null;
   isbn: string | null;
+  /** Nomor paten / pencatatan HKI */
+  doc_number?: string | null;
   pub_status: "terbit" | "proses" | null;
   url: string | null;
   evidence_url: string | null;
@@ -131,6 +134,7 @@ export const KIND_LABEL: Record<EntryKind, string> = {
   praktik_baik: "Praktik baik",
   karya_digital: "Karya digital",
   keahlian: "Keahlian",
+  paten: "Paten dan HKI",
   media: "Media dan liputan",
   testimoni: "Testimoni",
 };
@@ -140,6 +144,7 @@ export const KIND_ORDER: EntryKind[] = [
   "pendidikan",
   "penghargaan",
   "publikasi",
+  "paten",
   "pembicara",
   "praktik_baik",
   "karya_digital",

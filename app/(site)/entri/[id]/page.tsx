@@ -33,6 +33,7 @@ export default async function EntryPage({ params }: Props) {
     ["Kategori", e.category],
     ["Tingkat", e.level],
     ["ISBN", e.isbn],
+    [e.category ? `Nomor ${e.category.toLowerCase()}` : "Nomor pendaftaran", e.doc_number ?? null],
     ["Status", e.pub_status === "proses" ? "Dalam proses terbit" : null],
   ];
   return (

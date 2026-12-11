@@ -4,7 +4,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
-const PAGES = ["/", "/pencapaian", "/buku", "/pembicara", "/galeri", "/media", "/cv", "/cv?gaya=modern", "/bagikan", "/cari?q=guru", "/entri/seed-0", "/halaman-tidak-ada"];
+const PAGES = ["/", "/pencapaian", "/buku", "/pembicara", "/galeri", "/media", "/cv", "/cv?gaya=modern", "/bagikan", "/cari?q=guru", "/entri/seed-0", "/masuk", "/masuk/sandi-baru", "/pencapaian?jenis=paten", "/buku?tampilan=kisi", "/halaman-tidak-ada"];
 const STYLES = ["klasik", "modern", "ats", "instansi"];
 const IGNORE = [/_vercel\/insights/, /Failed to load resource/];
 
@@ -26,7 +26,10 @@ for (const [name, viewport] of [
   page.on("console", (m) => m.type() === "error" && !IGNORE.some((r) => r.test(m.text())) && errors.push(m.text()));
   for (const path of PAGES) {
     errors.length = 0;
-    const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
+    // Tunggu halaman selesai dimuat, lalu beri waktu tenang. Tidak memakai "networkidle" saja:
+    // prefetch tautan Next.js di latar belakang kadang tidak pernah dilaporkan selesai oleh Chromium tanpa layar.
+    const res = await page.goto(BASE + path, { waitUntil: "load" });
+    await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
     const status = res?.status() ?? 0;
     const want = path === "/halaman-tidak-ada" ? 404 : 200;
     if (status !== want) fail(`${name} ${path}: status ${status}, seharusnya ${want}`);

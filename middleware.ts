@@ -3,6 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Menyegarkan sesi login untuk halaman admin.
 export async function middleware(request: NextRequest) {
+  // Tautan atur ulang kata sandi: bila alamat /masuk/sandi-baru belum terdaftar di Supabase,
+  // Supabase mengarahkan ke Site URL (beranda) dengan ?code=. Teruskan ke halaman sandi baru.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/masuk/sandi-baru";
+    return NextResponse.redirect(url);
+  }
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return NextResponse.next();
   }
@@ -28,4 +35,6 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*", "/masuk"] };
+export const config = {
+  matcher: ["/admin/:path*", "/masuk", "/masuk/:path*", { source: "/", has: [{ type: "query", key: "code" }] }],
+};

@@ -7,6 +7,7 @@ import { requireAdmin, sessionClient } from "@/lib/supabase/server";
 import { driveIdOf, driveTrash } from "@/lib/drive";
 import { KIND_ORDER, THEME_VALUES, parseCvStyle, type EntryKind } from "@/lib/types";
 import { IMPORT_MAX } from "@/lib/import";
+import { PLATFORMS, normalizeSocial } from "@/lib/social";
 
 async function admin() {
   const a = await requireAdmin();
@@ -84,6 +85,7 @@ export async function saveEntry(form: FormData) {
     description: str(form, "description"),
     publisher: str(form, "publisher"),
     isbn: str(form, "isbn"),
+    doc_number: str(form, "doc_number")?.slice(0, 80) ?? null,
     pub_status: str(form, "kind") === "publikasi" ? (str(form, "pub_status") ?? "terbit") : null,
     url: safeUrl(str(form, "url")),
     evidence_url: driveIdOf(str(form, "evidence_url")) ? str(form, "evidence_url") : safeUrl(str(form, "evidence_url")),
@@ -171,11 +173,21 @@ export async function removeCover(form: FormData) {
 
 export async function saveProfile(form: FormData) {
   const supabase = await admin();
-  const links = (str(form, "links") ?? "")
+  // Media sosial per platform (nama pengguna atau tautan), lalu tautan lain "Nama | alamat"
+  const bad: string[] = [];
+  const social = PLATFORMS.flatMap((p) => {
+    const raw = str(form, `soc_${p.key}`);
+    const url = normalizeSocial(p, raw);
+    if (raw && !url) bad.push(p.label);
+    return url ? [{ label: p.label, url }] : [];
+  });
+  if (bad.length) fail("/admin/profil", `Isian ${bad.join(", ")} tidak dikenali. Tulis nama pengguna saja, atau tempel tautan profil lengkap.`);
+  const other = (str(form, "links") ?? "")
     .split("\n")
     .map((l) => l.split("|").map((x) => x.trim()))
     .filter(([label, url]) => label && url && /^https?:\/\//.test(url))
-    .map(([label, url]) => ({ label, url }));
+    .map(([label, url]) => ({ label: label.slice(0, 40), url: url.slice(0, 300) }));
+  const links = [...social, ...other].slice(0, 20);
   const sections = [...new Set(form.getAll("sections").map(String).filter((k) => /^[a-z_]{2,30}$/.test(k)))];
   const { error } = await supabase
     .from("profile")
@@ -312,6 +324,7 @@ export async function importEntries(form: FormData) {
         description: s(r.description, 5000),
         publisher: s(r.publisher, 300),
         isbn: s(r.isbn, 40),
+        doc_number: s(r.doc_number, 80),
         pub_status: kind === "publikasi" ? "terbit" : null,
         url: safeUrl(s(r.url)),
         tags: Array.isArray(r.tags) ? (r.tags as unknown[]).map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 20) : [],

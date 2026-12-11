@@ -16,6 +16,8 @@ export interface KindForm {
   description?: { label: string; placeholder?: string; template?: string };
   url?: string;
   evidence?: string;
+  /** Label isian nomor pendaftaran (paten/HKI) */
+  number?: string;
   consent?: boolean;
 }
 
@@ -127,6 +129,19 @@ export const KIND_FORM: Record<EntryKind, KindForm> = {
     titlePlaceholder: "Excel lanjutan dan VBA",
     category: { label: "Kelompok", options: ["Perkantoran", "Pemrograman", "Kreatif", "Pedagogi", "Bahasa", "Lainnya"] },
     dates: "none",
+  },
+  paten: {
+    hint: "Paten, paten sederhana, hak cipta, desain industri, merek",
+    title: "Judul invensi atau ciptaan",
+    titlePlaceholder: "Aplikasi Instrumen Pengungkap Gaya Belajar (IPGB)",
+    institution: "Pemegang atau instansi pemberi",
+    institutionPlaceholder: "DJKI Kementerian Hukum",
+    category: { label: "Jenis HKI", options: ["Paten", "Paten sederhana", "Hak cipta", "Desain industri", "Merek", "Lainnya"] },
+    number: "Nomor paten atau pencatatan",
+    dates: "single",
+    description: { label: "Ringkasan invensi atau ciptaan (boleh dikosongkan)" },
+    url: "Tautan ke pangkalan data (mis. PDKI)",
+    evidence: "Tautan sertifikat di Drive",
   },
   media: {
     hint: "Liputan berita, video YouTube, podcast, wawancara",

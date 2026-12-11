@@ -32,6 +32,7 @@ const KIND_WORDS: [RegExp, EntryKind][] = [
   [/organisasi|keanggotaan|komunitas/i, "organisasi"],
   [/pembicara|narasumber|pemateri|fasilitator|instruktur|moderator/i, "pembicara"],
   [/publikasi|karya tulis|buku|jurnal|artikel|tulisan|antologi/i, "publikasi"],
+  [/paten|hak cipta|\bhki\b|\bhaki\b|kekayaan intelektual|desain industri/i, "paten"],
   [/sertifika/i, "sertifikasi"],
   [/penghargaan|prestasi|juara|lomba/i, "penghargaan"],
   [/praktik baik|best practice/i, "praktik_baik"],

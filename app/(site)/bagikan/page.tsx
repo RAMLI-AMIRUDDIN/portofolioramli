@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { getProfile } from "@/lib/data";
 import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
+import { ProfileLinks } from "@/components/Blocks";
 
 export const metadata: Metadata = { title: "Bagikan" };
 
@@ -33,6 +34,14 @@ export default async function BagikanPage() {
           </a>
         </div>
       </section>
+      {(p.links ?? []).length > 0 && (
+        <section className="section" aria-labelledby="h-sosmed" style={{ paddingTop: 0 }}>
+          <h2 id="h-sosmed" style={{ fontSize: "1.2rem" }}>
+            Ikuti juga di
+          </h2>
+          <ProfileLinks links={p.links} />
+        </section>
+      )}
     </div>
   );
 }

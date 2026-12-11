@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { Document, Font, Image, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { absoluteUrl, formatRange, siteUrl, storageUrl } from "@/lib/format";
 import { driveGet, driveIdOf } from "@/lib/drive";
+import { handleOf, socialLine } from "@/lib/social";
 import {
   KIND_LABEL,
   KIND_ORDER,
@@ -87,7 +88,7 @@ function sectionsOf(entries: Entry[], skip: EntryKind[] = []) {
 }
 
 function subOf(e: Entry) {
-  return [e.kind === "publikasi" ? e.publisher : e.institution, e.isbn && `ISBN ${e.isbn}`, e.level && `Tingkat ${e.level}`]
+  return [e.kind === "publikasi" ? e.publisher : e.institution, e.isbn && `ISBN ${e.isbn}`, e.doc_number && `No. ${e.doc_number}`, e.kind === "paten" && e.category, e.level && `Tingkat ${e.level}`]
     .filter(Boolean)
     .join(", ");
 }
@@ -141,6 +142,7 @@ function Klasik({ profile: p, entries, version, privateInfo: pi, photo, url, pal
     privat: { marginTop: 8, padding: 8, backgroundColor: pal.soft, borderRadius: 4 },
   });
   const contact = [p.city, p.email_public, bare(url)].filter(Boolean).join("   |   ");
+  const social = socialLine(p.links);
   const priv = privateLines(pi);
   return (
     <Document title={docTitle(p, version)} author={p.full_name} language="id">
@@ -150,6 +152,7 @@ function Klasik({ profile: p, entries, version, privateInfo: pi, photo, url, pal
             <Text style={s.name}>{p.full_name}</Text>
             <Text style={s.headline}>{p.headline}</Text>
             <Text style={s.contact}>{contact}</Text>
+            {social ? <Text style={s.contact}>{social}</Text> : null}
           </View>
           {photo && (
             // eslint-disable-next-line jsx-a11y/alt-text
@@ -258,6 +261,13 @@ function Modern({ profile: p, entries, version, privateInfo: pi, photo, url, pal
               {t}
             </Text>
           ))}
+          {(p.links ?? []).length > 0 && <Text style={s.sideH}>Media sosial</Text>}
+          {(p.links ?? []).map((l) => (
+            <Text key={l.url} style={s.sideT}>
+              {l.label}
+              {handleOf(l) ? ` ${handleOf(l)}` : ""}
+            </Text>
+          ))}
           {sideSkills.length > 0 && <Text style={s.sideH}>{KIND_LABEL.keahlian}</Text>}
           {sideSkills.map((e) => (
             <Text key={e.id} style={s.sideT}>
@@ -331,6 +341,7 @@ function Ats({ profile: p, entries, version, privateInfo: pi, url }: DocProps) {
         <Text style={s.line}>{p.headline}</Text>
         <Text style={s.line}>{contact}</Text>
         {pi?.address_domicile ? <Text style={s.line}>{pi.address_domicile}</Text> : null}
+        {(p.links ?? []).length > 0 ? <Text style={s.line}>{(p.links ?? []).map((l) => `${l.label}: ${bare(l.url)}`).join(" | ")}</Text> : null}
 
         <Text style={s.h2}>RINGKASAN</Text>
         <Text>{p.summary}</Text>
@@ -399,6 +410,7 @@ function Instansi({ profile: p, entries, version, privateInfo: pi, photo, url }:
     ["Telepon / WhatsApp", pi?.phone],
     ["Email", p.email_public],
     ["Laman", bare(url)],
+    ["Media sosial", socialLine(p.links) || null],
   ];
   const sections = sectionsOf(entries);
   const today = tanggal(new Date());
@@ -446,6 +458,7 @@ function Instansi({ profile: p, entries, version, privateInfo: pi, photo, url }:
                   <Text style={[s.td, s.cUraian]}>
                     {titleOf(e)}
                     {e.isbn ? `\nISBN ${e.isbn}` : ""}
+                    {e.doc_number ? `\n${e.category ?? "No."} ${e.doc_number}` : ""}
                     {e.level ? `\nTingkat ${e.level}` : ""}
                   </Text>
                   {kind !== "keahlian" && <Text style={[s.td, s.cInst]}>{(kind === "publikasi" ? e.publisher : e.institution) ?? "-"}</Text>}

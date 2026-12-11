@@ -4,7 +4,10 @@ import { getEntries } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Pencapaian" };
 
-export default async function PencapaianPage() {
+type Props = { searchParams: Promise<{ jenis?: string }> };
+
+export default async function PencapaianPage({ searchParams }: Props) {
+  const { jenis } = await searchParams;
   const all = (await getEntries()).filter((e) => e.kind !== "keahlian" && e.kind !== "testimoni");
   return (
     <div className="wrap">
@@ -13,7 +16,7 @@ export default async function PencapaianPage() {
         <p>Seluruh riwayat dan karya. Pilih kategori untuk menyaring.</p>
       </header>
       <section className="section">
-        <FilterableList entries={all} mode="kind" />
+        <FilterableList entries={all} mode="kind" initial={jenis && all.some((e) => e.kind === jenis) ? jenis : "semua"} />
       </section>
     </div>
   );

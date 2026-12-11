@@ -6,11 +6,13 @@ import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { ChangePassword } from "@/components/admin/ChangePassword";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { SectionOrder } from "@/components/admin/SectionOrder";
+import { PLATFORMS, platformOf } from "@/lib/social";
 
 const SECTIONS: [string, string][] = [
   ["sorotan", "Sorotan"],
   ["garis_waktu", "Perjalanan (garis waktu)"],
   ["buku", "Buku"],
+  ["paten", "Paten dan HKI"],
   ["pembicara", "Pembicara"],
   ["praktik_baik", "Praktik baik"],
   ["karya_digital", "Karya digital"],
@@ -89,16 +91,35 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
           <textarea id="summary" name="summary" defaultValue={profile.summary} />
         </div>
         <F id="email_public" label="Email yang tampil publik" type="email" def={profile.email_public} />
-        <div className="field">
-          <label htmlFor="links">Tautan luar</label>
-          <textarea
-            id="links"
-            name="links"
-            defaultValue={(profile.links ?? []).map((l) => `${l.label} | ${l.url}`).join("\n")}
-            placeholder={"Google Scholar | https://scholar.google.com/...\nYouTube | https://youtube.com/..."}
-          />
-          <span className="hint">Satu tautan per baris: nama | alamat.</span>
-        </div>
+        <fieldset className="form social-fieldset">
+          <legend>Media sosial dan profil akademik</legend>
+          <span className="hint">Cukup tulis nama pengguna (boleh dengan @) atau tempel tautan profil lengkap. Kosongkan yang tidak dipakai.</span>
+          <div className="social-grid">
+            {PLATFORMS.map((p) => {
+              const cur = (profile.links ?? []).find((l) => platformOf(l)?.key === p.key);
+              return (
+                <div className="field" key={p.key}>
+                  <label htmlFor={`soc_${p.key}`}>{p.label}</label>
+                  <input id={`soc_${p.key}`} name={`soc_${p.key}`} defaultValue={cur?.url ?? ""} placeholder={p.placeholder} autoComplete="off" />
+                </div>
+              );
+            })}
+          </div>
+          <div className="field">
+            <label htmlFor="links">Tautan lain (boleh dikosongkan)</label>
+            <textarea
+              id="links"
+              name="links"
+              rows={3}
+              defaultValue={(profile.links ?? [])
+                .filter((l) => !platformOf(l))
+                .map((l) => `${l.label} | ${l.url}`)
+                .join("\n")}
+              placeholder={"Blog | https://...\nSitus sekolah | https://..."}
+            />
+            <span className="hint">Satu tautan per baris: nama | alamat.</span>
+          </div>
+        </fieldset>
 
         <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16 }}>
           <legend style={{ fontWeight: 600, padding: "0 6px" }}>Bagian di beranda</legend>

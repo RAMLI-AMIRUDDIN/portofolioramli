@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { handleOf } from "@/lib/social";
 import { formatRange, yearOf } from "@/lib/format";
 import { KIND_LABEL, type Entry } from "@/lib/types";
 
@@ -160,15 +161,51 @@ export function Testimonials({ entries }: { entries: Entry[] }) {
   );
 }
 
-export function ProfileLinks({ links }: { links: { label: string; url: string }[] }) {
+/** Media sosial dan tautan luar sebagai chip: nama platform + @nama (bila ada). */
+export function ProfileLinks({ links, label = "Media sosial dan tautan" }: { links: { label: string; url: string }[]; label?: string }) {
   if (!links?.length) return null;
   return (
-    <ul className="ext-links">
-      {links.map((l) => (
-        <li key={l.url}>
-          <a href={l.url} target="_blank" rel="noopener me">
-            {l.label}
-          </a>
+    <ul className="ext-links" aria-label={label}>
+      {links.map((l) => {
+        const h = handleOf(l);
+        return (
+          <li key={l.url}>
+            <a href={l.url} target="_blank" rel="noopener me" aria-label={`${l.label}${h ? ` ${h}` : ""} (membuka tab baru)`}>
+              <span className="ext-name">{l.label}</span>
+              {h && <span className="ext-handle">{h}</span>}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Kartu paten dan HKI: jenis, judul, nomor pendaftaran, pemegang, dan tahun. */
+export function PatentList({ entries }: { entries: Entry[] }) {
+  return (
+    <ul className="patents">
+      {entries.map((e) => (
+        <li key={e.id} className="patent">
+          <span className="patent-kind">{e.category ?? "HKI"}</span>
+          <strong className="patent-title">{entryHref(e) ? <Link href={entryHref(e)!}>{e.title}</Link> : e.title}</strong>
+          {e.doc_number && <span className="patent-no">No. {e.doc_number}</span>}
+          <span className="patent-meta">{[e.institution, formatRange(e)].filter(Boolean).join(" · ")}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Kartu karya tulis non-buku (jurnal, esai) untuk slider. */
+export function WritingCards({ entries }: { entries: Entry[] }) {
+  return (
+    <ul className="slide-track writing-track">
+      {entries.map((e) => (
+        <li key={e.id} className="writing-card">
+          <span className="patent-kind">{e.category ?? "Tulisan"}</span>
+          <strong>{entryHref(e) ? <Link href={entryHref(e)!}>{e.title}</Link> : e.title}</strong>
+          <span className="patent-meta">{[e.publisher, formatRange(e)].filter(Boolean).join(" · ")}</span>
         </li>
       ))}
     </ul>

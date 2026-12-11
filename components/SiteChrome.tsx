@@ -42,7 +42,7 @@ export function SiteHeader({
   );
 }
 
-export function SiteFooter({ name, email }: { name: string; email: string | null }) {
+export function SiteFooter({ name, email, links = [] }: { name: string; email: string | null; links?: { label: string; url: string }[] }) {
   return (
     <>
       <footer className="site-footer">
@@ -52,6 +52,11 @@ export function SiteFooter({ name, email }: { name: string; email: string | null
           </span>
           <span style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
             {email && <a href={`mailto:${email}`}>{email}</a>}
+            {links.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noopener me">
+                {l.label}
+              </a>
+            ))}
             <Link href="/bagikan">Bagikan</Link>
             <Link href="/admin">Kelola</Link>
           </span>
