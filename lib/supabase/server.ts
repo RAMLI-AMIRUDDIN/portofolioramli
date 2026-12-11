@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 export const hasSupabase = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -40,13 +41,17 @@ export async function sessionClient() {
   });
 }
 
-/** Mengembalikan klien + user bila user adalah admin; null bila bukan. */
-export async function requireAdmin() {
+/**
+ * Mengembalikan klien bila pengguna adalah admin; null bila bukan.
+ * Cukup satu panggilan: fungsi am_i_admin dijalankan dengan token sesi, dan PostgREST
+ * sudah memverifikasi token itu (token palsu/kedaluwarsa = anonim = bukan admin).
+ * Sesi disegarkan oleh middleware untuk rute /admin. cache() menyatukan pemanggilan
+ * dari layout dan halaman dalam satu permintaan.
+ */
+export const requireAdmin = cache(async () => {
   if (!hasSupabase) return null;
   const supabase = await sessionClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
-  const { data: isAdmin } = await supabase.rpc("am_i_admin");
-  if (!isAdmin) return null;
-  return { supabase, user: data.user };
-}
+  const { data: isAdmin, error } = await supabase.rpc("am_i_admin");
+  if (error || isAdmin !== true) return null;
+  return { supabase };
+});

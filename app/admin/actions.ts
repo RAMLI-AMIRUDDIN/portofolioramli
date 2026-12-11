@@ -1,6 +1,7 @@
 "use server";
 import { randomBytes } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CONTENT_TAG } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/supabase/server";
 import { driveIdOf, driveTrash } from "@/lib/drive";
@@ -52,6 +53,7 @@ function friendly(msg: string) {
 }
 
 function refresh() {
+  revalidateTag(CONTENT_TAG); // data publik di cache (lib/data.ts)
   revalidatePath("/", "layout");
 }
 

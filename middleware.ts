@@ -17,8 +17,10 @@ export async function middleware(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
-  if (!data.user && request.nextUrl.pathname.startsWith("/admin")) {
+  // getClaims menyegarkan sesi bila perlu dan memverifikasi token (secara lokal bila kunci
+  // penandatanganan asimetris), lebih cepat daripada getUser yang selalu ke server Auth.
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims && request.nextUrl.pathname.startsWith("/admin")) {
     const url = request.nextUrl.clone();
     url.pathname = "/masuk";
     return NextResponse.redirect(url);

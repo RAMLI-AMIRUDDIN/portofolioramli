@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import seed from "@/data/seed.json";
 import { hasSupabase, publicClient } from "./supabase/server";
 import { storageUrl } from "./format";
@@ -58,49 +60,82 @@ function sortEntries(list: Entry[]) {
   });
 }
 
-export async function getProfile(): Promise<Profile> {
+/*
+ * Cache data publik:
+ * - unstable_cache menyimpan hasil query di Data Cache Vercel (5 menit, tag "konten"),
+ *   sehingga halaman dinamis (CV, detail entri, galeri, cari) tidak selalu memanggil database.
+ *   Setiap perubahan dari panel memanggil revalidateTag(CONTENT_TAG) agar langsung segar.
+ * - cache() dari React menyatukan panggilan yang sama dalam satu permintaan
+ *   (layout, halaman, dan metadata sering meminta data yang sama).
+ */
+export const CONTENT_TAG = "konten";
+const CACHE = { revalidate: 300, tags: [CONTENT_TAG] };
+
+const fetchProfile = unstable_cache(
+  async (): Promise<Profile> => {
+    const { data, error } = await publicClient().from("profile").select("*").eq("id", 1).single();
+    if (error || !data) throw new Error("Profil belum diisi di database.");
+    return { ...data, photo_url: storageUrl(data.photo_path) } as Profile;
+  },
+  ["profil-v1"],
+  CACHE
+);
+
+const fetchEntries = unstable_cache(
+  async (): Promise<Entry[]> => {
+    const { data, error } = await publicClient().from("entries").select("*, media(*)");
+    if (error) throw error;
+    return sortEntries(
+      (data as Entry[]).map((e) => ({
+        ...e,
+        cover_url: storageUrl(e.cover_path),
+        media: (e.media ?? [])
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((m) => ({ ...m, url: storageUrl(m.storage_path) ?? undefined })),
+      }))
+    );
+  },
+  ["entri-v1"],
+  CACHE
+);
+
+const fetchVersions = unstable_cache(
+  async (): Promise<CvVersion[]> => {
+    const { data, error } = await publicClient().from("cv_versions").select("*").order("sort_order");
+    if (error) throw error;
+    return data as CvVersion[];
+  },
+  ["versi-cv-v1"],
+  CACHE
+);
+
+export const getProfile = cache(async (): Promise<Profile> => {
   if (!hasSupabase) {
     return { ...seed.profile, photo_path: null, photo_url: null, sections: [], theme: (process.env.THEME_PREVIEW as Profile["theme"]) || "modern" } as Profile;
   }
-  const { data, error } = await publicClient().from("profile").select("*").eq("id", 1).single();
-  if (error || !data) throw new Error("Profil belum diisi di database.");
-  return { ...data, photo_url: storageUrl(data.photo_path) } as Profile;
-}
+  return fetchProfile();
+});
+
+const allEntries = cache(async (): Promise<Entry[]> => (hasSupabase ? fetchEntries() : sortEntries(seedEntries())));
 
 export async function getEntries(kind?: EntryKind | EntryKind[]): Promise<Entry[]> {
-  const kinds = kind ? (Array.isArray(kind) ? kind : [kind]) : null;
-  if (!hasSupabase) {
-    const all = seedEntries();
-    return sortEntries(kinds ? all.filter((e) => kinds.includes(e.kind)) : all);
-  }
-  let q = publicClient().from("entries").select("*, media(*)");
-  if (kinds) q = q.in("kind", kinds);
-  const { data, error } = await q;
-  if (error) throw error;
-  return sortEntries(
-    (data as Entry[]).map((e) => ({
-      ...e,
-      cover_url: storageUrl(e.cover_path),
-      media: (e.media ?? [])
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .map((m) => ({ ...m, url: storageUrl(m.storage_path) ?? undefined })),
-    }))
-  );
+  const all = await allEntries();
+  if (!kind) return all;
+  const kinds = Array.isArray(kind) ? kind : [kind];
+  return all.filter((e) => kinds.includes(e.kind));
 }
 
 export async function getEntry(id: string): Promise<Entry | null> {
-  const all = await getEntries();
+  const all = await allEntries();
   return all.find((e) => e.id === id) ?? null;
 }
 
-export async function getCvVersions(): Promise<CvVersion[]> {
+export const getCvVersions = cache(async (): Promise<CvVersion[]> => {
   if (!hasSupabase) {
     return seed.cv_versions.map((v, i) => ({ ...v, id: v.slug, kinds: [], is_public: true, sort_order: i })) as CvVersion[];
   }
-  const { data, error } = await publicClient().from("cv_versions").select("*").order("sort_order");
-  if (error) throw error;
-  return data as CvVersion[];
-}
+  return fetchVersions();
+});
 
 /** Menyaring entri untuk satu versi CV: berdasarkan tag dan/atau jenis. */
 export function filterForVersion(entries: Entry[], v: CvVersion | undefined): Entry[] {

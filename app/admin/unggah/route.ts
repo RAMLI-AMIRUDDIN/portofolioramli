@@ -1,4 +1,5 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CONTENT_TAG } from "@/lib/data";
 import { driveConfigured, driveTrash, driveUpload } from "@/lib/drive";
 import { requireAdmin } from "@/lib/supabase/server";
 
@@ -88,6 +89,7 @@ export async function POST(req: Request) {
     await driveTrash([old?.photo_path, old?.photo_jpg_path]);
   }
 
+  revalidateTag(CONTENT_TAG);
   revalidatePath("/", "layout");
   return Response.json({ ok: true, path });
 }
