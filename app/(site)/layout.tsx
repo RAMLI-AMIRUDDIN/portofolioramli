@@ -6,11 +6,14 @@ import { THEME_VALUES } from "@/lib/types";
 export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [p, media] = await Promise.all([getProfile(), getEntries("media")]);
+  const [p, all] = await Promise.all([getProfile(), getEntries()]);
   const theme = THEME_VALUES.includes(p.theme) ? p.theme : "modern";
   return (
     <div className={`skin skin-${theme}`}>
-      <SiteHeader name={p.short_name} media={media.length > 0} darkToggle={theme === "modern" || theme === "akademik"} />
+      <SiteHeader
+        name={p.short_name}
+        media={all.some((e) => e.kind === "media")}
+        galeri={all.some((e) => e.media?.length)} darkToggle={theme === "modern" || theme === "akademik"} />
       <main id="isi">{children}</main>
       <SiteFooter name={p.full_name} email={p.email_public} />
       <Motion />

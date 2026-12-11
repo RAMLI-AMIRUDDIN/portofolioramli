@@ -95,8 +95,11 @@ p { margin: 0 0 1em; }
 .nav { display: flex; gap: 4px; }
 .nav a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 999px; font-size: 0.95rem; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--blue); background: var(--blue-soft); }
-@media (max-width: 760px) {
+/* Menu atas pindah ke baris kedua di layar sedang agar tidak meluber (menu Galeri/Media muncul bila ada isinya) */
+@media (max-width: 1060px) {
   .nav { display: none; }
+}
+@media (max-width: 760px) {
   .site-header .btn-primary { display: none; }
 }
 
@@ -255,7 +258,7 @@ a.tl-item:hover { border-color: var(--blue); }
 
 /* ===== Mobile nav (bawah) ===== */
 .mobile-nav { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 1060px) {
   .mobile-nav { display: flex; gap: 2px; overflow-x: auto; padding: 0 12px 10px; }
   .mobile-nav a { flex: none; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; }
   .mobile-nav a[aria-current="page"] { color: var(--blue); background: var(--blue-soft); }
@@ -924,6 +927,9 @@ html:has(dialog.lightbox[open]) { overflow: hidden; }
 .lb-prev { left: 10px; }
 .lb-next { right: 10px; }
 .lb-caption { margin: 0; padding: 12px 20px 18px; text-align: center; font-size: 0.98rem; color: #e8eaed; max-width: 70ch; justify-self: center; }
+.lb-caption p { margin: 0; }
+.lb-meta { margin-top: 4px !important; font-size: 0.88rem; color: #bdc1c6; }
+.lb-meta a { color: #fdd663; }
 @media (max-width: 640px) {
   .lb-stage { padding: 0; }
   .lb-nav { top: auto; bottom: 56px; transform: none; width: 46px; height: 46px; }
@@ -1035,3 +1041,11 @@ html:has(dialog.lightbox[open]) { overflow: hidden; }
 /* ===== Tombol mode warna ===== */
 .theme-toggle .ico { display: none; }
 .theme-toggle[data-mode="auto"] .ico-auto, .theme-toggle[data-mode="terang"] .ico-terang, .theme-toggle[data-mode="gelap"] .ico-gelap { display: block; }
+
+/* ===== Galeri kegiatan ===== */
+.gallery-album { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.gallery-album img { aspect-ratio: 1; }
+.gallery-album figcaption { display: grid; gap: 1px; margin-top: 6px; }
+.gallery-album .ga-title { color: var(--ink); font-size: 0.9rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gallery-album .ga-date { color: var(--muted); font-size: 0.8rem; }
+@media (max-width: 600px) { .gallery-album { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }

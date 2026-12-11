@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Highlights, ProfileLinks, Shelf, SimpleList, Testimonials, Timeline } from "@/components/Blocks";
 import { InviteForm } from "@/components/InviteForm";
 import { MediaList } from "@/components/MediaList";
+import { Gallery } from "@/components/Gallery";
+import { collectPhotos } from "@/lib/gallery";
 import { countSummary, getEntries, getProfile } from "@/lib/data";
 import { absoluteUrl, siteUrl } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 
-const DEFAULT_SECTIONS = ["sorotan", "garis_waktu", "buku", "pembicara", "praktik_baik", "karya_digital", "media", "sertifikasi", "testimoni", "undangan"];
+const DEFAULT_SECTIONS = ["sorotan", "garis_waktu", "buku", "pembicara", "praktik_baik", "karya_digital", "galeri", "media", "sertifikasi", "testimoni", "undangan"];
 
 function splitName(full: string) {
   const i = full.indexOf(",");
@@ -34,6 +36,7 @@ export default async function Home() {
   const quotes = all.filter((e) => e.kind === "testimoni" && e.description);
   const skills = all.filter((e) => e.kind === "keahlian");
   const media = all.filter((e) => e.kind === "media").slice(0, 3);
+  const photos = collectPhotos(all);
 
   const blocks: Record<string, React.ReactNode> = {
     sorotan: featured.length > 0 && (
@@ -126,6 +129,19 @@ export default async function Home() {
               <li key={s.id}>{s.title}</li>
             ))}
           </ul>
+        </div>
+      </section>
+    ),
+    galeri: photos.length > 0 && (
+      <section className="section" key="galeri" aria-labelledby="h-galeri">
+        <div className="wrap">
+          <div className="section-head">
+            <h2 id="h-galeri">Galeri kegiatan</h2>
+            <Link className="see-all" href="/galeri">
+              Semua foto ({photos.length})
+            </Link>
+          </div>
+          <Gallery items={photos.slice(0, 8)} title="Galeri kegiatan" album />
         </div>
       </section>
     ),

@@ -7,6 +7,10 @@ export interface GalleryItem {
   caption: string | null;
   width: number | null;
   height: number | null;
+  /** Untuk galeri gabungan: nama kegiatan, tautan ke entrinya, dan waktunya */
+  title?: string;
+  href?: string;
+  date?: string;
 }
 
 /**
@@ -15,7 +19,7 @@ export interface GalleryItem {
  * - Geser (HP) atau panah kiri/kanan (papan ketik) untuk pindah foto; Esc untuk menutup.
  * - Ketuk dua kali atau tombol kaca pembesar untuk memperbesar, lalu geser untuk melihat bagian lain.
  */
-export function Gallery({ items, title }: { items: GalleryItem[]; title: string }) {
+export function Gallery({ items, title, album = false }: { items: GalleryItem[]; title: string; album?: boolean }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -84,7 +88,7 @@ export function Gallery({ items, title }: { items: GalleryItem[]; title: string 
 
   return (
     <>
-      <div className="gallery">
+      <div className={album ? "gallery gallery-album" : "gallery"}>
         {items.map((m, i) => (
           <figure key={m.id}>
             <a
@@ -100,7 +104,14 @@ export function Gallery({ items, title }: { items: GalleryItem[]; title: string 
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={m.url} alt={m.caption ?? ""} loading="lazy" width={m.width ?? undefined} height={m.height ?? undefined} />
             </a>
-            {m.caption && <figcaption>{m.caption}</figcaption>}
+            {album ? (
+              <figcaption>
+                <span className="ga-title">{m.caption || m.title}</span>
+                {m.date && <span className="ga-date">{m.date}</span>}
+              </figcaption>
+            ) : (
+              m.caption && <figcaption>{m.caption}</figcaption>
+            )}
           </figure>
         ))}
       </div>
@@ -184,7 +195,15 @@ export function Gallery({ items, title }: { items: GalleryItem[]; title: string 
           </>
         )}
 
-        <p className="lb-caption">{cur?.caption || " "}</p>
+        <div className="lb-caption">
+          <p>{cur?.caption || (album ? cur?.title : null) || " "}</p>
+          {album && cur?.href && (
+            <p className="lb-meta">
+              {[cur.caption ? cur.title : null, cur.date].filter(Boolean).join(" · ")}{" "}
+              <a href={cur.href}>Lihat kegiatan</a>
+            </p>
+          )}
+        </div>
       </dialog>
     </>
   );

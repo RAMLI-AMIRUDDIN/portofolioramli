@@ -10,9 +10,11 @@ const LINKS = [
   { href: "/cv", label: "Riwayat hidup" },
 ];
 
-export function NavLinks({ media = false }: { media?: boolean }) {
+export function NavLinks({ media = false, galeri = false }: { media?: boolean; galeri?: boolean }) {
   const path = usePathname();
-  const links = media ? [...LINKS.slice(0, 4), { href: "/media", label: "Media" }, ...LINKS.slice(4)] : LINKS;
+  // Galeri dan Media hanya muncul bila sudah ada isinya
+  const extra = [galeri && { href: "/galeri", label: "Galeri" }, media && { href: "/media", label: "Media" }].filter(Boolean) as typeof LINKS;
+  const links = [...LINKS.slice(0, 4), ...extra, ...LINKS.slice(4)];
   return (
     <>
       {links.map((l) => (

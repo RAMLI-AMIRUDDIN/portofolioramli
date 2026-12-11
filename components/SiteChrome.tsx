@@ -2,7 +2,17 @@ import Link from "next/link";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function SiteHeader({ name, media = false, darkToggle = false }: { name: string; media?: boolean; darkToggle?: boolean }) {
+export function SiteHeader({
+  name,
+  media = false,
+  galeri = false,
+  darkToggle = false,
+}: {
+  name: string;
+  media?: boolean;
+  galeri?: boolean;
+  darkToggle?: boolean;
+}) {
   return (
     <header className="site-header">
       <div className="wrap">
@@ -11,7 +21,7 @@ export function SiteHeader({ name, media = false, darkToggle = false }: { name: 
           {name}
         </Link>
         <nav className="nav" aria-label="Menu utama">
-          <NavLinks media={media} />
+          <NavLinks media={media} galeri={galeri} />
         </nav>
         {darkToggle && <ThemeToggle />}
         <Link href="/cari" className="icon-btn" aria-label="Cari" title="Cari">
@@ -25,7 +35,7 @@ export function SiteHeader({ name, media = false, darkToggle = false }: { name: 
         </Link>
       </div>
       <nav className="mobile-nav" aria-label="Menu">
-        <NavLinks media={media} />
+        <NavLinks media={media} galeri={galeri} />
       </nav>
       <span className="read-progress" aria-hidden="true" />
     </header>

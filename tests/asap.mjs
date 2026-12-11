@@ -4,7 +4,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
-const PAGES = ["/", "/pencapaian", "/buku", "/pembicara", "/media", "/cv", "/cv?gaya=modern", "/bagikan", "/cari?q=guru", "/entri/seed-0", "/halaman-tidak-ada"];
+const PAGES = ["/", "/pencapaian", "/buku", "/pembicara", "/galeri", "/media", "/cv", "/cv?gaya=modern", "/bagikan", "/cari?q=guru", "/entri/seed-0", "/halaman-tidak-ada"];
 const STYLES = ["klasik", "modern", "ats", "instansi"];
 const IGNORE = [/_vercel\/insights/, /Failed to load resource/];
 
