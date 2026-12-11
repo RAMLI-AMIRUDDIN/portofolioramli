@@ -1,8 +1,8 @@
 import { filterForVersion } from "@/lib/data";
-import { renderCvPdf } from "@/lib/pdf/cv";
+import { cvFileName, renderCvPdf } from "@/lib/pdf/cv";
 import { requestOrigin } from "@/lib/origin";
 import { hasSupabase, publicClient } from "@/lib/supabase/server";
-import type { CvVersion, Entry, Profile, ProfilePrivate } from "@/lib/types";
+import { parseCvStyle, type CvVersion, type Entry, type Profile, type ProfilePrivate } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,14 +20,16 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
   const { data, error } = await publicClient().rpc("shared_cv", { p_token: token });
   if (error || !data) return notFound();
   const d = data as { label: string; version: CvVersion | null; profile: Profile; private: ProfilePrivate | null; entries: Entry[] };
+  const style = parseCvStyle(new URL(_req.url).searchParams.get("gaya"));
   const pdf = await renderCvPdf({
     site: await requestOrigin(),
     profile: d.profile,
     entries: filterForVersion(d.entries, d.version ?? undefined),
     version: d.version ?? undefined,
     privateInfo: d.private,
+    style,
   });
-  const file = `CV ${d.profile.short_name} ${d.version?.name ?? ""}.pdf`.replace(/[^\w .-]/g, "").replace(/\s+/g, " ");
+  const file = cvFileName(d.profile.short_name, d.version?.name, style);
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",

@@ -1,9 +1,9 @@
 import { filterForVersion } from "@/lib/data";
-import { renderCvPdf } from "@/lib/pdf/cv";
+import { cvFileName, renderCvPdf } from "@/lib/pdf/cv";
 import { requestOrigin } from "@/lib/origin";
 import { storageUrl } from "@/lib/format";
 import { requireAdmin } from "@/lib/supabase/server";
-import type { CvVersion, Entry, Profile, ProfilePrivate } from "@/lib/types";
+import { parseCvStyle, type CvVersion, type Entry, type Profile, type ProfilePrivate } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +12,9 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const a = await requireAdmin();
   if (!a) return new Response("Tidak diizinkan", { status: 403 });
-  const versi = new URL(req.url).searchParams.get("versi") ?? "lengkap";
+  const q = new URL(req.url).searchParams;
+  const versi = q.get("versi") ?? "lengkap";
+  const style = parseCvStyle(q.get("gaya"));
   const [{ data: p }, { data: pv }, { data: entries }, { data: versions }] = await Promise.all([
     a.supabase.from("profile").select("*").eq("id", 1).single(),
     a.supabase.from("profile_private").select("*").eq("id", 1).maybeSingle(),
@@ -29,11 +31,12 @@ export async function GET(req: Request) {
     entries: filterForVersion(sorted, version),
     version,
     privateInfo: pv as ProfilePrivate | null,
+    style,
   });
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="CV ${(p as Profile).short_name} ${version?.name ?? ""} lengkap.pdf"`,
+      "Content-Disposition": `attachment; filename="${cvFileName((p as Profile).short_name, version?.name, style, " privat")}"`,
       "Cache-Control": "private, no-store",
     },
   });

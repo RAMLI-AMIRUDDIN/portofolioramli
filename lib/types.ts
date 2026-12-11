@@ -10,6 +10,20 @@ export const THEMES: { value: ThemeName; name: string; description: string }[] =
 
 export const THEME_VALUES = THEMES.map((t) => t.value);
 
+/** Gaya tata letak PDF CV. Warna "klasik" dan "modern" mengikuti tema situs. */
+export type CvStyle = "klasik" | "modern" | "ats" | "instansi";
+
+export const CV_STYLES: { value: CvStyle; name: string; description: string }[] = [
+  { value: "klasik", name: "Klasik", description: "Satu kolom, rapi, warna mengikuti tema situs." },
+  { value: "modern", name: "Modern", description: "Dua kolom dengan panel samping berwarna tema." },
+  { value: "ats", name: "ATS", description: "Polos tanpa warna dan foto, mudah dibaca sistem rekrutmen." },
+  { value: "instansi", name: "Instansi", description: "Format daftar riwayat hidup resmi: tabel bernomor dan tanda tangan." },
+];
+
+export function parseCvStyle(v: string | null | undefined): CvStyle {
+  return CV_STYLES.some((s) => s.value === v) ? (v as CvStyle) : "klasik";
+}
+
 export type EntryKind =
   | "pendidikan"
   | "pengalaman"

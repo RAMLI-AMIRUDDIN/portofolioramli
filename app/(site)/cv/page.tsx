@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { filterForVersion, getCvVersions, getEntries, getProfile } from "@/lib/data";
 import { formatRange } from "@/lib/format";
-import { KIND_LABEL, KIND_ORDER } from "@/lib/types";
+import { CV_STYLES, KIND_LABEL, KIND_ORDER, parseCvStyle } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Riwayat hidup" };
 
-type Props = { searchParams: Promise<{ versi?: string }> };
+type Props = { searchParams: Promise<{ versi?: string; gaya?: string }> };
 
 export default async function CvPage({ searchParams }: Props) {
-  const { versi = "lengkap" } = await searchParams;
+  const { versi = "lengkap", gaya } = await searchParams;
+  const style = parseCvStyle(gaya);
+  const styleInfo = CV_STYLES.find((x) => x.value === style)!;
   const [p, all, versions] = await Promise.all([getProfile(), getEntries(), getCvVersions()]);
   const v = versions.find((x) => x.slug === versi) ?? versions[0];
   const entries = filterForVersion(all, v);
@@ -20,16 +22,30 @@ export default async function CvPage({ searchParams }: Props) {
         <h1>Riwayat hidup</h1>
         <p>Pilih versi sesuai keperluan, lalu unduh sebagai PDF.</p>
         <div className="cv-tools">
-          <div className="filters" role="group" aria-label="Versi CV" style={{ margin: 0 }}>
+          <span className="cv-tools-label" id="lbl-versi">Versi</span>
+          <div className="filters" role="group" aria-labelledby="lbl-versi" style={{ margin: 0 }}>
             {versions.map((x) => (
-              <Link key={x.slug} href={`/cv?versi=${x.slug}`} className="filter" aria-current={x.slug === v?.slug ? "page" : undefined} scroll={false}>
+              <Link key={x.slug} href={`/cv?versi=${x.slug}&gaya=${style}`} className="filter" aria-current={x.slug === v?.slug ? "page" : undefined} scroll={false}>
                 {x.name}
               </Link>
             ))}
           </div>
-          <a className="btn btn-primary" rel="nofollow" href={`/unduh/${v?.slug ?? "lengkap"}`}>
+        </div>
+        <div className="cv-tools">
+          <span className="cv-tools-label" id="lbl-gaya">Gaya PDF</span>
+          <div className="filters" role="group" aria-labelledby="lbl-gaya" style={{ margin: 0 }}>
+            {CV_STYLES.map((x) => (
+              <Link key={x.value} href={`/cv?versi=${v?.slug ?? "lengkap"}&gaya=${x.value}`} className="filter" aria-current={x.value === style ? "true" : undefined} scroll={false} title={x.description}>
+                {x.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="cv-tools">
+          <a className="btn btn-primary" rel="nofollow" href={`/unduh/${v?.slug ?? "lengkap"}${style === "klasik" ? "" : `?gaya=${style}`}`}>
             Unduh PDF
           </a>
+          <span className="muted cv-style-note">{styleInfo.description}</span>
         </div>
       </header>
 

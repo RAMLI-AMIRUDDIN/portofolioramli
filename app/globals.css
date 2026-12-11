@@ -250,6 +250,8 @@ a.tl-item:hover { border-color: var(--blue); }
 .doc h2 { font-size: 1.3rem; color: var(--blue); border-bottom: 2px solid var(--yellow); padding-bottom: 6px; margin: 32px 0 12px; }
 .doc h2:first-of-type { margin-top: 24px; }
 .cv-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.cv-tools-label { font-weight: 600; font-size: 0.92rem; min-width: 76px; }
+.cv-style-note { font-size: 0.9rem; }
 
 .hl-icon { display: none; }
 .proof { display: inline-block; margin-left: 8px; font-size: 0.75rem; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 1px 8px; border-radius: 999px; vertical-align: 1px; }
@@ -865,3 +867,7 @@ body:has(.skin-ruang) { background: #f7f7f8; }
   /* Titik hias pada foto bulat: tetap di dalam lingkaran */
   .portrait::after { right: 13% !important; bottom: 13% !important; width: 36px !important; height: 36px !important; }
 }
+
+/* ===== Formulir unduh CV privat (panel) ===== */
+.dl-form { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(200px, 2fr) auto; gap: 12px; align-items: end; margin-top: 12px; }
+@media (max-width: 720px) { .dl-form { grid-template-columns: 1fr; } }

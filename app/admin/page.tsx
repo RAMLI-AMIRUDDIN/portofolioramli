@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/supabase/server";
 import { driveConfigured } from "@/lib/drive";
-import { KIND_LABEL, type Entry, type EntryKind } from "@/lib/types";
+import { CV_STYLES, KIND_LABEL, type Entry, type EntryKind } from "@/lib/types";
 import { quickToggle } from "./actions";
 import { AdminEntryList } from "@/components/admin/AdminEntryList";
 
@@ -85,12 +85,32 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           Unduh CV lengkap dan cadangan
         </h2>
         <p className="muted">CV ini menyertakan entri “CV khusus” serta telepon, tanggal lahir, dan alamat. Hanya untuk Anda.</p>
-        <div className="filters">
-          {(versions ?? []).map((v) => (
-            <a key={v.slug} className="filter" href={`/admin/unduh?versi=${v.slug}`}>
-              CV {v.name}
-            </a>
-          ))}
+        <form action="/admin/unduh" method="get" className="dl-form">
+          <div className="field">
+            <label htmlFor="dl-versi">Versi</label>
+            <select id="dl-versi" name="versi" defaultValue="lengkap">
+              {(versions ?? []).map((v) => (
+                <option key={v.slug} value={v.slug}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="dl-gaya">Gaya PDF</label>
+            <select id="dl-gaya" name="gaya" defaultValue="klasik">
+              {CV_STYLES.map((g) => (
+                <option key={g.value} value={g.value}>
+                  {g.name}: {g.description}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button className="btn btn-primary" type="submit">
+            Unduh CV privat
+          </button>
+        </form>
+        <div className="filters" style={{ marginTop: 16 }}>
           <a className="filter" href="/admin/ekspor">
             Cadangan data (JSON)
           </a>
