@@ -6,6 +6,7 @@ import { getEntry } from "@/lib/data";
 import { formatRange } from "@/lib/format";
 import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
+import { Gallery } from "@/components/Gallery";
 import { KIND_LABEL } from "@/lib/types";
 
 type Props = { params: Promise<{ id: string }> };
@@ -49,17 +50,12 @@ export default async function EntryPage({ params }: Props) {
           )}
           {e.description && e.description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
           {e.media && e.media.length > 0 && (
-            <div className="gallery">
-              {e.media.map((m) => (
-                <figure key={m.id}>
-                  <a href={m.url} target="_blank" rel="noopener">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={m.url} alt={m.caption ?? ""} loading="lazy" width={m.width ?? undefined} height={m.height ?? undefined} />
-                  </a>
-                  {m.caption && <figcaption>{m.caption}</figcaption>}
-                </figure>
-              ))}
-            </div>
+            <Gallery
+              title={e.title}
+              items={e.media
+                .filter((m) => m.url)
+                .map((m) => ({ id: m.id, url: m.url!, caption: m.caption, width: m.width, height: m.height }))}
+            />
           )}
         </div>
         <aside className="facts-box">
