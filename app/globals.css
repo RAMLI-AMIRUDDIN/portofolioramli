@@ -1310,3 +1310,28 @@ html:has(dialog.lightbox[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .adm-side { transition: none; } }
 /* Kerangka lama tidak dipakai lagi */
 .admin-header { display: none; }
+
+/* ===== Jendela konfirmasi (pengganti window.confirm) ===== */
+.btn-danger { background: #c5221f; color: #fff; border-color: #c5221f; }
+.btn-danger:hover { background: #a50e0e; border-color: #a50e0e; }
+.btn-danger:focus-visible { outline: 3px solid color-mix(in srgb, #c5221f 45%, transparent); outline-offset: 2px; }
+.confirm-dlg { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); }
+.confirm-dlg::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(3px); }
+.confirm-box { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; padding: 24px 24px 20px; }
+.confirm-ico { grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #fef7e0; color: #b06000; }
+.confirm-ico.is-danger { background: #fce8e6; color: #c5221f; }
+.confirm-text h2 { margin: 2px 0 6px; font: 700 1.15rem/1.3 var(--font-display); }
+.confirm-text p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.confirm-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.confirm-actions .btn { min-width: 96px; justify-content: center; }
+@media (max-width: 480px) {
+  .confirm-dlg { margin: auto auto 12px; }
+  .confirm-box { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  .confirm-ico { grid-row: auto; }
+  .confirm-actions { flex-direction: column-reverse; width: 100%; }
+  .confirm-actions .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-dlg[open] { animation: confirm-in 0.18s ease-out; }
+  @keyframes confirm-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+}
