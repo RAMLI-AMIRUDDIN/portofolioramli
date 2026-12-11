@@ -3,8 +3,8 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/supabase/server";
-import { driveTrash } from "@/lib/drive";
-import { KIND_ORDER, THEME_VALUES, type EntryKind } from "@/lib/types";
+import { driveIdOf, driveTrash } from "@/lib/drive";
+import { KIND_ORDER, THEME_VALUES, parseCvStyle, type EntryKind } from "@/lib/types";
 import { IMPORT_MAX } from "@/lib/import";
 
 async function admin() {
@@ -84,7 +84,7 @@ export async function saveEntry(form: FormData) {
     isbn: str(form, "isbn"),
     pub_status: str(form, "kind") === "publikasi" ? (str(form, "pub_status") ?? "terbit") : null,
     url: safeUrl(str(form, "url")),
-    evidence_url: safeUrl(str(form, "evidence_url")),
+    evidence_url: driveIdOf(str(form, "evidence_url")) ? str(form, "evidence_url") : safeUrl(str(form, "evidence_url")),
     tags: (str(form, "tags") ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
     featured: form.get("featured") === "on",
     visibility: str(form, "visibility") ?? "publik",
@@ -174,7 +174,7 @@ export async function saveProfile(form: FormData) {
     .map((l) => l.split("|").map((x) => x.trim()))
     .filter(([label, url]) => label && url && /^https?:\/\//.test(url))
     .map(([label, url]) => ({ label, url }));
-  const sections = form.getAll("sections").map(String);
+  const sections = [...new Set(form.getAll("sections").map(String).filter((k) => /^[a-z_]{2,30}$/.test(k)))];
   const { error } = await supabase
     .from("profile")
     .update({
@@ -253,6 +253,7 @@ export async function createShareLink(form: FormData) {
     label,
     version_slug: version,
     include_private: form.get("include_private") === "on",
+    style: parseCvStyle(str(form, "style")),
     expires_at: days > 0 ? new Date(Date.now() + days * 864e5).toISOString() : null,
   });
   if (error) fail("/admin/tautan", friendly(error.message));
@@ -322,4 +323,61 @@ export async function importEntries(form: FormData) {
   if (error) fail("/admin/impor", friendly(error.message));
   refresh();
   redirect(`/admin?status=draft&diimpor=${clean.length}`);
+}
+
+/* ===== Testimoni publik ===== */
+export async function createTestimonialLink(form: FormData) {
+  const supabase = await admin();
+  const label = str(form, "label");
+  const days = Number(str(form, "days") ?? "30");
+  const max = Math.min(500, Math.max(1, Number(str(form, "max_uses") ?? "30") || 30));
+  if (!label) fail("/admin/testimoni", "Isi keterangan tautan, misalnya nama kegiatan.");
+  const { error } = await supabase.from("testimonial_links").insert({
+    token: randomBytes(24).toString("hex"),
+    label,
+    max_uses: max,
+    expires_at: days > 0 ? new Date(Date.now() + days * 864e5).toISOString() : null,
+  });
+  if (error) fail("/admin/testimoni", friendly(error.message));
+  revalidatePath("/admin/testimoni");
+  redirect("/admin/testimoni?dibuat=1");
+}
+
+export async function revokeTestimonialLink(form: FormData) {
+  const supabase = await admin();
+  await supabase.from("testimonial_links").update({ revoked: true }).eq("id", str(form, "id")!);
+  revalidatePath("/admin/testimoni");
+}
+
+export async function deleteTestimonialLink(form: FormData) {
+  const supabase = await admin();
+  await supabase.from("testimonial_links").delete().eq("id", str(form, "id")!);
+  revalidatePath("/admin/testimoni");
+}
+
+/** Setujui (tampilkan) atau sembunyikan testimoni. Hanya untuk entri berjenis testimoni. */
+export async function setTestimonialStatus(form: FormData) {
+  const supabase = await admin();
+  const status = str(form, "status") === "published" ? "published" : "draft";
+  await supabase.from("entries").update({ status }).eq("id", str(form, "id")!).eq("kind", "testimoni");
+  refresh();
+  revalidatePath("/admin/testimoni");
+}
+
+export async function deleteTestimonial(form: FormData) {
+  const supabase = await admin();
+  await supabase.from("entries").delete().eq("id", str(form, "id")!).eq("kind", "testimoni");
+  refresh();
+  revalidatePath("/admin/testimoni");
+}
+
+/** Hapus berkas bukti unggahan (atau tautan bukti) dari sebuah entri. */
+export async function removeEvidence(form: FormData) {
+  const supabase = await admin();
+  const id = str(form, "id")!;
+  const { data } = await supabase.from("entries").select("evidence_url").eq("id", id).single();
+  const { error } = await supabase.from("entries").update({ evidence_url: null }).eq("id", id);
+  if (!error) await driveTrash([data?.evidence_url]);
+  refresh();
+  revalidatePath(`/admin/entri/${id}`);
 }

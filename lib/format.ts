@@ -48,3 +48,10 @@ export function absoluteUrl(u: string | null | undefined): string | undefined {
 export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 }
+
+/** Alamat buka tautan bukti: "drive:<id>" (berkas unggahan) → /bukti/<id>, tautan http(s) apa adanya. */
+export function evidenceHref(v: string | null | undefined): string | null {
+  if (!v) return null;
+  if (v.startsWith("drive:")) return `/bukti/${v.slice(6)}`;
+  return /^https?:\/\//.test(v) ? v : null;
+}

@@ -944,3 +944,33 @@ html:has(dialog.lightbox[open]) { overflow: hidden; }
 .import-table input[type="checkbox"] { width: 20px; height: 20px; margin-top: 8px; }
 .import-table tr.is-off td:not(:first-child) { opacity: 0.5; }
 .import-table .notes { display: flex; flex-wrap: wrap; gap: 4px; min-width: 150px; }
+
+/* ===== Susunan bagian beranda (panel) ===== */
+.sec-order { list-style: none; counter-reset: sec; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.sec-order li { counter-increment: sec; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); }
+.sec-order li::before { content: counter(sec); font-weight: 700; color: var(--muted); min-width: 1.2em; }
+.sec-order .check { flex: 1; }
+.sec-order li.is-off { opacity: 0.6; }
+.sec-btns { display: flex; gap: 4px; }
+.sec-btns .btn { min-width: 40px; padding-inline: 0; }
+
+/* ===== Statistik (panel) ===== */
+.stat-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.stat-panels .form-card { margin: 0; }
+.bars { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 8px; font-size: 0.92rem; }
+.bars th { text-align: left; font-weight: 500; white-space: nowrap; padding-right: 12px; width: 1%; }
+.bars-track { width: 100%; }
+.bars-fill { display: block; height: 14px; min-width: 2px; background: var(--blue); border-radius: 0 4px 4px 0; }
+.bars-val { text-align: right; white-space: nowrap; padding-left: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bars-val small { display: block; font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+.bars tr:hover th { color: var(--blue-deep); }
+.top-links { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.top-links li span { display: block; color: var(--muted); font-size: 0.9rem; }
+
+/* ===== Testimoni (panel) ===== */
+.ts-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.ts-item { border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px 16px; background: var(--surface); }
+.ts-item blockquote { margin: 0 0 8px; font-size: 1rem; white-space: pre-line; }
+.ts-who { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: var(--muted); font-size: 0.92rem; }
+.ts-who strong { color: var(--ink); }
+.ts-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

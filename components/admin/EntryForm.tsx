@@ -286,8 +286,22 @@ export function EntryForm({
           {cfg.evidence && (
             <div className="field">
               <label htmlFor="evidence_url">{cfg.evidence}</label>
-              <input id="evidence_url" name="evidence_url" type="url" inputMode="url" defaultValue={entry.evidence_url ?? ""} placeholder="https://drive.google.com/…" />
-              <span className="hint">Di Drive, atur berbagi ke “Siapa saja yang memiliki link”. Entri akan bertanda Berbukti.</span>
+              {entry.evidence_url?.startsWith("drive:") ? (
+                <>
+                  <input type="hidden" name="evidence_url" value={entry.evidence_url} />
+                  <span className="hint" id="evidence_url">
+                    Berkas bukti sudah diunggah. Ganti atau hapus di bagian “Berkas bukti” di bawah formulir.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <input id="evidence_url" name="evidence_url" type="url" inputMode="url" defaultValue={entry.evidence_url ?? ""} placeholder="https://drive.google.com/…" />
+                  <span className="hint">
+                    Tempel tautan (di Drive, atur berbagi ke “Siapa saja yang memiliki link”), atau unggah PDF/foto sertifikat di bagian “Berkas bukti” setelah
+                    entri disimpan.
+                  </span>
+                </>
+              )}
             </div>
           )}
           {cfg.url && (

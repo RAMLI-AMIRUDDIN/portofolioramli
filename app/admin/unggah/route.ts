@@ -8,6 +8,7 @@ export const maxDuration = 60;
 
 const MAX_BYTES = 4 * 1024 * 1024; // foto sudah dikecilkan di perangkat; batas aman Vercel 4,5 MB
 const OK_TYPES = ["image/webp", "image/jpeg", "image/png"];
+const EVIDENCE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 const err = (message: string, status = 400) => Response.json({ ok: false, message }, { status });
 
@@ -26,12 +27,15 @@ export async function POST(req: Request) {
   const entryId = String(form.get("entryId") ?? "");
   const main = form.get("file");
   const jpg = form.get("jpg");
-  if (!(main instanceof Blob) || !OK_TYPES.includes(main.type) || main.size > MAX_BYTES) return err("Berkas foto tidak sah atau terlalu besar.");
-  if (!["media", "cover", "profile"].includes(mode)) return err("Jenis unggahan tidak dikenal.");
+  if (!["media", "cover", "profile", "bukti"].includes(mode)) return err("Jenis unggahan tidak dikenal.");
+  const allowed = mode === "bukti" ? EVIDENCE_TYPES : OK_TYPES;
+  if (!(main instanceof Blob) || !allowed.includes(main.type))
+    return err(mode === "bukti" ? "Berkas bukti harus PDF, JPG, atau PNG." : "Berkas foto tidak sah.");
+  if (main.size > MAX_BYTES) return err("Berkas lebih dari 4 MB. Kecilkan dulu (misalnya lewat ilovepdf.com/compress_pdf), lalu unggah lagi.");
   if (mode !== "profile" && !/^[0-9a-f-]{36}$/.test(entryId)) return err("Entri tidak dikenal.");
 
   const folder = mode === "profile" ? "profil" : `entri/${entryId}`;
-  const ext = main.type === "image/webp" ? "webp" : main.type === "image/png" ? "png" : "jpg";
+  const ext = main.type === "application/pdf" ? "pdf" : main.type === "image/webp" ? "webp" : main.type === "image/png" ? "png" : "jpg";
   const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
 
   let path: string;
@@ -50,6 +54,14 @@ export async function POST(req: Request) {
       await driveTrash([path]);
       return err(`Foto tersimpan di Drive tetapi gagal dicatat: ${error.message}`, 500);
     }
+  } else if (mode === "bukti") {
+    const { data: old } = await supabase.from("entries").select("evidence_url").eq("id", entryId).single();
+    const { error } = await supabase.from("entries").update({ evidence_url: path }).eq("id", entryId);
+    if (error) {
+      await driveTrash([path]);
+      return err(`Bukti gagal dicatat: ${error.message}`, 500);
+    }
+    await driveTrash([old?.evidence_url]);
   } else if (mode === "cover") {
     const { data: old } = await supabase.from("entries").select("cover_path").eq("id", entryId).single();
     const { error } = await supabase.from("entries").update({ cover_path: path }).eq("id", entryId);

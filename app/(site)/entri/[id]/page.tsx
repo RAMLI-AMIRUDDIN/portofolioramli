@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookCover } from "@/components/Blocks";
 import { getEntry } from "@/lib/data";
-import { formatRange } from "@/lib/format";
+import { evidenceHref, formatRange } from "@/lib/format";
 import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
 import { Gallery } from "@/components/Gallery";
@@ -83,7 +83,7 @@ export default async function EntryPage({ params }: Props) {
           {(e.evidence_url || e.url) && (
             <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
               {e.evidence_url && (
-                <a className="evidence" href={e.evidence_url} target="_blank" rel="noopener">
+                <a className="evidence" href={evidenceHref(e.evidence_url) ?? "#"} target="_blank" rel="noopener">
                   Lihat bukti
                 </a>
               )}

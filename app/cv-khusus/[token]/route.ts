@@ -19,8 +19,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
   if (!hasSupabase || !/^[a-f0-9]{32,}$/.test(token)) return notFound();
   const { data, error } = await publicClient().rpc("shared_cv", { p_token: token });
   if (error || !data) return notFound();
-  const d = data as { label: string; version: CvVersion | null; profile: Profile; private: ProfilePrivate | null; entries: Entry[] };
-  const style = parseCvStyle(new URL(_req.url).searchParams.get("gaya"));
+  const d = data as { label: string; style?: string; version: CvVersion | null; profile: Profile; private: ProfilePrivate | null; entries: Entry[] };
+  const style = parseCvStyle(new URL(_req.url).searchParams.get("gaya") ?? d.style);
   const pdf = await renderCvPdf({
     site: await requestOrigin(),
     profile: d.profile,

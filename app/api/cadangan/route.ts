@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const db = secretClient();
   if (!db) return new Response("SUPABASE_SECRET_KEY belum diisi di Vercel.", { status: 503 });
 
-  const tables = ["profile", "profile_private", "entries", "media", "cv_versions", "invitations", "share_links", "cv_downloads"] as const;
+  const tables = ["profile", "profile_private", "entries", "media", "cv_versions", "invitations", "share_links", "cv_downloads", "testimonial_links"] as const;
   const out: Record<string, unknown> = { exported_at: new Date().toISOString() };
   for (const t of tables) {
     const { data, error } = await db.from(t).select("*");

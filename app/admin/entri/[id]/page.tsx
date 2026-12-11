@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/server";
-import { storageUrl } from "@/lib/format";
+import { evidenceHref, storageUrl } from "@/lib/format";
 import { KIND_FORM } from "@/lib/kind-form";
 import { KIND_LABEL, KIND_ORDER, type Entry, type EntryKind, type Media } from "@/lib/types";
-import { deleteEntry, deleteMedia, removeCover, saveEntry, updateMedia } from "../../actions";
+import { deleteEntry, deleteMedia, removeCover, removeEvidence, saveEntry, updateMedia } from "../../actions";
+import { EvidenceUploader } from "@/components/admin/EvidenceUploader";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { EntryForm } from "@/components/admin/EntryForm";
@@ -121,6 +122,30 @@ export default async function EditEntry({
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {!isNew && e.kind && KIND_FORM[e.kind]?.evidence && (
+        <section className="form-card" id="bukti" aria-labelledby="h-bukti">
+          <h2 id="h-bukti" className="form-card-title">
+            Berkas bukti
+          </h2>
+          <p className="muted">
+            Unggah sertifikat, SK, piagam, atau surat tugas (PDF atau foto, maks. 4 MB). Berkas disimpan di Google Drive dan tampil sebagai tombol “Lihat
+            bukti” di halaman entri.
+          </p>
+          {e.evidence_url && (
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
+              <a href={evidenceHref(e.evidence_url) ?? "#"} target="_blank" rel="noopener">
+                {e.evidence_url.startsWith("drive:") ? "Buka berkas bukti" : "Buka tautan bukti"}
+              </a>
+              <form action={removeEvidence}>
+                <input type="hidden" name="id" value={e.id} />
+                <ConfirmButton message="Hapus bukti dari entri ini? Berkas unggahan dipindah ke Sampah di Drive.">Hapus bukti</ConfirmButton>
+              </form>
+            </div>
+          )}
+          <EvidenceUploader entryId={e.id!} hasFile={!!e.evidence_url?.startsWith("drive:")} />
         </section>
       )}
 

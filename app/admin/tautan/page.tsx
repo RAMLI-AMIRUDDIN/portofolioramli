@@ -2,6 +2,7 @@ import { requireAdmin } from "@/lib/supabase/server";
 import { requestOrigin } from "@/lib/origin";
 import { CopyLink } from "@/components/CopyLink";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { CV_STYLES } from "@/lib/types";
 import { createShareLink, deleteShareLink, revokeShareLink } from "../actions";
 
 type Link = {
@@ -12,6 +13,7 @@ type Link = {
   include_private: boolean;
   expires_at: string | null;
   revoked: boolean;
+  style?: string;
   view_count: number;
   last_viewed_at: string | null;
   created_at: string;
@@ -68,6 +70,18 @@ export default async function TautanAdmin({ searchParams }: { searchParams: Prom
               <option value="0">Tanpa batas</option>
             </select>
           </div>
+          <div className="field">
+            <label htmlFor="style">Gaya PDF</label>
+            <select id="style" name="style" defaultValue="klasik">
+              {CV_STYLES.map((g) => (
+                <option key={g.value} value={g.value}>
+                  {g.name}: {g.description}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="row">
           <label className="check" style={{ alignSelf: "end", paddingBottom: 10 }}>
             <input type="checkbox" name="include_private" /> Sertakan data pribadi (telepon, tanggal lahir, alamat)
           </label>
@@ -94,6 +108,7 @@ export default async function TautanAdmin({ searchParams }: { searchParams: Prom
                 <strong>{l.label}</strong>
                 <span>
                   Versi {(versions ?? []).find((v) => v.slug === l.version_slug)?.name ?? l.version_slug}
+                  {l.style && l.style !== "klasik" ? `, gaya ${CV_STYLES.find((g) => g.value === l.style)?.name ?? l.style}` : ""}
                   {l.include_private ? ", dengan data pribadi" : ""}
                   {l.expires_at ? `, berlaku sampai ${fmt(l.expires_at)}` : ", tanpa batas waktu"}
                   {`, dibuka ${l.view_count} kali`}

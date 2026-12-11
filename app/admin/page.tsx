@@ -27,6 +27,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const drafts = all.filter((e) => e.status === "draft").length;
   const gaps = countGaps(all).filter((g) => g.count > 0);
   const noTestimoni = !all.some((e) => e.kind === "testimoni" && e.status === "published");
+  const tsWaiting = all.filter((e) => e.kind === "testimoni" && e.status === "draft").length;
   const noPhoto = !prof?.photo_path;
   const todo = gaps.length + Number(noTestimoni) + Number(noPhoto);
 
@@ -48,6 +49,11 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       {!!newInv && (
         <p className="notice">
           Ada {newInv} undangan narasumber baru. <Link href="/admin/undangan">Buka undangan</Link>
+        </p>
+      )}
+      {tsWaiting > 0 && (
+        <p className="notice">
+          {tsWaiting} testimoni menunggu persetujuan. <Link href="/admin/testimoni">Tinjau testimoni</Link>
         </p>
       )}
       {drafts > 0 && !status && (
@@ -91,6 +97,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <span>unduhan CV sejak awal</span>
         </div>
       </div>
+      <p style={{ marginTop: -12, marginBottom: 24 }}>
+        <Link href="/admin/statistik">Lihat statistik lengkap</Link>
+      </p>
 
       {todo > 0 && (
         <section className="form-card gaps" aria-labelledby="h-gaps">
@@ -122,11 +131,11 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             ))}
             {noTestimoni && (
               <li>
-                <Link href="/admin/entri/baru?jenis=testimoni" className="gap-item">
+                <Link href="/admin/testimoni" className="gap-item">
                   <b>0</b>
                   <span>
                     testimoni
-                    <small>Kutipan kepala sekolah, peserta pelatihan, atau rekan menambah kepercayaan.</small>
+                    <small>Kirim tautan testimoni ke kepala sekolah, peserta pelatihan, atau rekan.</small>
                   </span>
                 </Link>
               </li>

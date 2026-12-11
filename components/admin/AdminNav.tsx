@@ -8,6 +8,8 @@ const ITEMS = [
   { href: "/admin/profil", label: "Profil", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" },
   { href: "/admin/tautan", label: "Tautan CV", icon: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" },
   { href: "/admin/undangan", label: "Undangan", icon: "M4 6h16v12H4zM4 7l8 6 8-6" },
+  { href: "/admin/testimoni", label: "Testimoni", icon: "M5 5h14v10H9l-4 4z", desktopOnly: true },
+  { href: "/admin/statistik", label: "Statistik", icon: "M5 20V10M12 20V4M19 20v-7", desktopOnly: true },
   { href: "/admin/impor", label: "Impor", icon: "M12 4v11M7 10l5 5 5-5M5 20h14", desktopOnly: true },
 ];
 

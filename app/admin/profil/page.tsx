@@ -5,6 +5,7 @@ import { deleteVersion, saveProfile, saveVersion } from "../actions";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { ChangePassword } from "@/components/admin/ChangePassword";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { SectionOrder } from "@/components/admin/SectionOrder";
 
 const SECTIONS: [string, string][] = [
   ["sorotan", "Sorotan"],
@@ -39,6 +40,8 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
   const profile = p as Profile;
   const priv = (pv ?? {}) as Partial<ProfilePrivate>;
   const active = profile.sections ?? [];
+  // "kosong" berarti semua bagian disembunyikan; daftar kosong berarti bawaan (semua tampil)
+  const activeForUi = active.includes("kosong") ? ["kosong"] : active;
 
   return (
     <>
@@ -97,12 +100,8 @@ export default async function ProfilAdmin({ searchParams }: { searchParams: Prom
 
         <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16 }}>
           <legend style={{ fontWeight: 600, padding: "0 6px" }}>Bagian di beranda</legend>
-          <span className="hint">Centang bagian yang tampil. Urutan mengikuti daftar ini.</span>
-          {SECTIONS.map(([k, label]) => (
-            <label key={k} className="check">
-              <input type="checkbox" name="sections" value={k} defaultChecked={!active.length || active.includes(k)} /> {label}
-            </label>
-          ))}
+          <span className="hint">Centang bagian yang tampil, lalu atur urutannya dengan tombol panah. Klik Simpan profil.</span>
+          <SectionOrder all={SECTIONS} active={activeForUi} />
         </fieldset>
 
         <fieldset className="form" style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16, background: "var(--yellow-soft)" }}>
