@@ -2,14 +2,14 @@
 :root {
   --blue: #1967d2;
   --blue-deep: #174ea6;
-  --blue-soft: #e8f0fe;
+  --blue-soft: #d2e3fc;
   --yellow: #fbbc04;
-  --yellow-soft: #fef7e0;
-  --bg: #f8f9fa;
+  --yellow-soft: #feefc3;
+  --bg: #eef1f5;
   --surface: #ffffff;
-  --ink: #202124;
-  --muted: #5f6368;
-  --line: #dadce0;
+  --ink: #14171a;
+  --muted: #474c52;
+  --line: #c3c9d2;
   --on-blue: #ffffff;
   --on-yellow: #202124;
   --yellow-hover: #f9ab00;
@@ -17,7 +17,7 @@
   --radius-s: 6px;
   --radius-m: 12px;
   --radius-l: 20px;
-  --shadow: 0 1px 2px rgba(60, 64, 67, 0.12), 0 2px 6px rgba(60, 64, 67, 0.08);
+  --shadow: 0 1px 2px rgba(60, 64, 67, 0.16), 0 3px 8px rgba(60, 64, 67, 0.1);
   --font-display: "Bricolage Grotesque", "Public Sans", system-ui, sans-serif;
   --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --wrap: 1120px;
@@ -27,14 +27,14 @@
   :root:not([data-theme="light"]) {
     --blue: #8ab4f8;
     --blue-deep: #aecbfa;
-    --blue-soft: #1f2a3d;
+    --blue-soft: #243552;
     --yellow: #fdd663;
-    --yellow-soft: #3a3322;
-    --bg: #18191b;
-    --surface: #202124;
-    --ink: #e8eaed;
-    --muted: #9aa0a6;
-    --line: #3c4043;
+    --yellow-soft: #4a4026;
+    --bg: #131416;
+    --surface: #212327;
+    --ink: #f1f3f4;
+    --muted: #b6bbc1;
+    --line: #4d5258;
     --on-blue: #202124;
     --shadow: none;
     color-scheme: dark;
@@ -305,15 +305,15 @@ a.tl-item:hover { border-color: var(--blue); }
 .skin-elegan {
   --blue: #8ab4f8;
   --blue-deep: #aecbfa;
-  --blue-soft: #1c2738;
+  --blue-soft: #24344c;
   --yellow: #fdd663;
-  --yellow-soft: #2f2b1c;
+  --yellow-soft: #3d3720;
   --yellow-hover: #fbc93b;
   --bg: #111317;
-  --surface: #191c21;
-  --ink: #eceef1;
-  --muted: #9aa3ad;
-  --line: #2a2f36;
+  --surface: #1d2127;
+  --ink: #f3f5f7;
+  --muted: #b8c0c9;
+  --line: #3b424c;
   --on-blue: #111317;
   --on-yellow: #111317;
   --cover-text: #111317;
@@ -346,15 +346,15 @@ body:has(.skin-elegan) { background: #111317; }
 .skin-akademik {
   --blue: #188038;
   --blue-deep: #0d652d;
-  --blue-soft: #e6f4ea;
+  --blue-soft: #ceead6;
   --yellow: #1a73e8;
-  --yellow-soft: #e8f0fe;
+  --yellow-soft: #d2e3fc;
   --yellow-hover: #1765cc;
   --bg: #fbfaf6;
   --surface: #ffffff;
-  --ink: #1f1f1c;
-  --muted: #5f6368;
-  --line: #e4e0d6;
+  --ink: #161613;
+  --muted: #45494c;
+  --line: #cfc8b8;
   --on-blue: #ffffff;
   --on-yellow: #ffffff;
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
@@ -576,3 +576,79 @@ body:has(.skin-akademik) { background: #fbfaf6; }
   .gallery img { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .gallery a:hover img { transform: scale(1.03); }
 }
+
+
+/* =====================================================================
+   KETEGASAN WARNA — garis, label, lencana, dan aksen yang lebih pekat
+   ===================================================================== */
+.band { background: var(--surface); border-color: var(--line); }
+.skin-modern .section-head h2 { color: var(--blue-deep); }
+.skin-modern .section-head h2::after { content: ""; display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--yellow); margin-top: 10px; }
+.section-head p { color: var(--muted); }
+.see-all { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+/* Label jenis entri: lebih tebal dan pekat */
+.highlight .kind, .tl-item .kind, .entry-card-kind { color: var(--blue-deep); font-weight: 700; letter-spacing: 0.01em; }
+
+/* Kartu: garis aksen warna */
+.skin-modern .highlight { border-top: 4px solid var(--blue); }
+.skin-modern .highlight:nth-child(3n + 2) { border-top-color: var(--yellow); }
+.skin-modern .tl-item { border-left: 4px solid var(--blue); }
+.skin-modern .tl-item:has(.proof) { border-left-color: var(--yellow); }
+.skin-elegan .highlight { border-top: 3px solid var(--yellow); }
+.skin-elegan .tl-item { border-left: 3px solid var(--yellow); }
+.skin-akademik .highlight { border-left-width: 4px; }
+
+/* Garis waktu lebih tegas */
+.timeline::before { width: 3px; background: var(--blue); opacity: 0.55; }
+.skin-elegan .timeline::before { background: var(--yellow); opacity: 0.5; }
+@media (max-width: 600px) { .tl-year::before { background: var(--blue); } }
+.skin-elegan .tl-year::before { background: var(--yellow); }
+
+/* Lencana dan chip */
+.proof { background: var(--blue); color: var(--on-blue); }
+.badge { background: var(--yellow); color: var(--on-yellow); }
+.chips li { background: var(--surface); border: 1.5px solid var(--blue); color: var(--blue-deep); font-weight: 600; }
+.chips li[style] { background: var(--yellow) !important; border-color: var(--yellow); color: var(--on-yellow); }
+.skin-elegan .chips li { border-color: var(--blue); color: var(--ink); }
+
+/* Fakta di hero */
+.hero .facts { color: var(--muted); border-left-width: 4px; }
+.hero .facts strong { color: var(--blue-deep); }
+.skin-elegan .hero .facts strong { color: var(--yellow); }
+
+/* Tombol garis dan saringan */
+.btn-ghost { border: 1.5px solid var(--blue); color: var(--blue-deep); }
+.btn-ghost:hover { background: var(--blue-soft); color: var(--blue-deep); }
+.skin-elegan .btn-ghost { color: var(--blue); }
+.filter { border: 1.5px solid var(--line); font-weight: 600; }
+.filter:hover { border-color: var(--blue); }
+.nav a { color: var(--ink); font-weight: 500; }
+.nav a:hover, .nav a[aria-current="page"] { color: var(--blue-deep); background: var(--blue-soft); font-weight: 600; }
+.mobile-nav a { color: var(--ink); }
+.mobile-nav a[aria-current="page"] { color: var(--blue-deep); background: var(--blue-soft); font-weight: 600; }
+
+/* Kartu kutipan, daftar, dokumen CV */
+.quote { border-left-width: 5px; }
+.list .when { color: var(--blue-deep); font-weight: 600; }
+.skin-elegan .list .when { color: var(--yellow); }
+.doc h2 { color: var(--blue-deep); border-bottom-width: 3px; }
+.site-footer { color: var(--muted); background: var(--surface); }
+.site-footer a { color: var(--blue-deep); }
+.skin-elegan .site-footer { background: #0c0e11; }
+.skin-elegan .site-footer a { color: var(--blue); }
+
+/* Panel kelola */
+.b { background: var(--blue); color: var(--on-blue); }
+.b-draft { background: #c5221f; color: #fff; }
+.b-star { background: var(--yellow); color: var(--on-yellow); }
+.entry-card { border-width: 1.5px; }
+.entry-card-mark { background: var(--blue); color: var(--on-blue); }
+.k-publikasi .entry-card-mark, .k-penghargaan .entry-card-mark, .k-pembicara .entry-card-mark, .k-sertifikasi .entry-card-mark { background: var(--yellow); color: var(--on-yellow); }
+.quick-btn { border: 1.5px solid var(--blue); }
+.form-card { border-width: 1.5px; }
+.stat b { color: var(--blue-deep); }
+.notice { border-left: 4px solid var(--blue); }
+.notice.error { border-left-color: #c5221f; }
+.field input, .field textarea, .field select { border-width: 1.5px; }
+.skin-modern .invite h2 { color: var(--blue-deep); }
